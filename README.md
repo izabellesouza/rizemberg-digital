@@ -54,12 +54,3 @@ HTML, CSS e JavaScript puros, sem banco de dados e sem login (escopo do MVP).
 - Link "Pular para o conteúdo", textos alternativos nas fotos, foco visível, botão para pausar a troca de fotos, respeito à configuração "reduzir movimento" do sistema (WCAG 2.2).
 - Contato: o formulário apenas monta a mensagem e abre o WhatsApp oficial; nenhum dado é armazenado (LGPD).
 
-## Próximos passos antes de publicar
-
-- [ ] Colocar o link do Rizemberg Atende em `js/dados.js`.
-- [ ] Baixar as fotos autorizadas, comprimir (WebP ou JPG ~1600 px) e salvar em `img/`; depois trocar os endereços em `js/dados.js`.
-- [ ] Publicar (GitHub Pages, Netlify ou Cloudflare Pages).
-- [ ] Trocar `SEU-ENDERECO` pelo endereço final em `robots.txt` e `sitemap.xml`.
-- [ ] Cadastrar o site no Google Search Console e enviar o sitemap.
-- [ ] Gerar o cartão digital com QR Code apontando para o site.
-- [ ] Testar no PageSpeed Insights e registrar o resultado como evidência.
