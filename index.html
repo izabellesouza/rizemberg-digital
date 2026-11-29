@@ -3,225 +3,351 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rafael Moura — Fotografia</title>
+<title>Rizemberg Felipe — Fotografia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: silencioso, cinematográfico, elegante — a foto fala primeiro
-   IDEA: uma sala escura de projeção / folha de contato revelada sob a luz
-   PICTURE: foto em tela cheia renderizada em WebGL, que ondula com o mouse e se dissolve na próxima
-   COLOUR and TYPE: preto carvão, branco papel, um laranja de luz de segurança do laboratório; Instrument Serif + Manrope
-   LAYOUT: hero em tela cheia, lista de trabalhos com prévia flutuante, galeria lateral, sobre, contato */
-:root{color-scheme:dark;--bg:#0c0b0a;--ink:#edeae3;--mute:#8d8981;--line:#2a2724;--acc:#ff5b2e}
+/* VOICE: fotógrafo de redação e de estúdio — direto, caloroso, nordestino, com 30 anos de estrada
+   IDEA: um laboratório escuro onde as fotos flutuam, e a pessoa atravessa a exposição
+   PICTURE: abertura em WebGL que ondula com o mouse + um mundo 3D de fotos suspensas que se atravessa rolando
+   COLOUR and TYPE: preto de laboratório, branco papel, laranja da luz de segurança; Instrument Serif + Manrope
+   LAYOUT: entrada → abertura → mundo 3D → trabalhos → trajetória → cursos → contato */
+:root{color-scheme:dark;--bg:#0c0b0a;--ink:#edeae3;--mute:#8f8a82;--line:#2a2724;--acc:#ff5b2e}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+body.locked{overflow:hidden}
 a{color:inherit}
 .serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
-header{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px max(4vw,16px);mix-blend-mode:difference;color:#fff}
-header .logo{white-space:nowrap;font-family:"Instrument Serif",serif;font-size:24px;text-decoration:none}
-nav{display:flex;flex-wrap:wrap;gap:4px 24px}
+
+/* ENTRADA */
+.gate{position:fixed;inset:0;z-index:100;background:#080707;display:grid;place-items:center;text-align:center;transition:clip-path 1.3s cubic-bezier(.8,0,.2,1);clip-path:inset(0 0 0 0)}
+.gate.out{clip-path:inset(0 0 100% 0)}
+.gate .word{display:flex;justify-content:center;gap:.04em;font-family:"Instrument Serif",serif;font-size:clamp(52px,13vw,200px);line-height:1;overflow:hidden;padding-bottom:.1em}
+.gate .word span{display:inline-block;transform:translateY(110%);animation:up 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+.gate .sub{color:var(--mute);font-size:14px;margin:10px 0 36px}
+.gate .pct{font-size:13px;color:var(--mute);height:44px;display:grid;place-items:center}
+.gate .go{display:none;gap:10px;justify-content:center;flex-wrap:wrap}
+.gate.ready .pct{display:none}.gate.ready .go{display:flex}
+@keyframes up{to{transform:none}}
+
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;padding:18px max(4vw,16px);mix-blend-mode:difference;color:#fff}
+header .logo{margin-right:auto;white-space:nowrap;font-family:"Instrument Serif",serif;font-size:24px;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px}
 nav a{text-decoration:none;font-size:14px;padding:10px 0;position:relative}
 nav a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.7,0,.2,1)}
 nav a:hover::after{transform:scaleX(1);transform-origin:left}
+.snd{appearance:none;background:none;border:0;color:inherit;font:500 13px Manrope,sans-serif;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;padding:0}
+.snd i{display:flex;gap:2px;align-items:end;height:12px}
+.snd i b{width:2px;background:currentColor;height:3px;transition:height .3s}
+.snd.on i b{animation:eq 1s ease-in-out infinite alternate}
+.snd.on i b:nth-child(2){animation-delay:-.4s}.snd.on i b:nth-child(3){animation-delay:-.7s}
+@keyframes eq{from{height:3px}to{height:12px}}
 
-/* HERO */
+.btn{appearance:none;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.15);backdrop-filter:blur(6px);color:#fff;border-radius:999px;min-width:44px;height:44px;padding:0 20px;font:500 14px Manrope,sans-serif;cursor:pointer;transition:background .3s,color .3s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:#fff;color:#000}
+.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.solid:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+
+/* ABERTURA */
 .hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#000}
 .hero canvas,.hero .fallback{position:absolute;inset:0;width:100%;height:100%}
 .hero .fallback{object-fit:cover;display:none}
 .hero-in{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;padding:96px max(4vw,16px) 28px;pointer-events:none;color:#fff}
-.hero h1{align-self:center;margin:0;font-size:clamp(64px,15vw,240px);line-height:.88;letter-spacing:-.02em;text-shadow:0 2px 40px rgba(0,0,0,.25)}
+.hero h1{align-self:center;margin:0;font-size:clamp(60px,13vw,210px);line-height:.88;letter-spacing:-.02em;text-shadow:0 2px 40px rgba(0,0,0,.25)}
 .hero h1 span{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
-.hero h1 span i{display:block;font-style:normal;transform:translateY(105%);animation:up 1.4s cubic-bezier(.2,.8,.2,1) forwards}
-.hero h1 span:nth-child(2) i{font-style:italic;animation-delay:.12s;padding-left:.6em}
-@keyframes up{to{transform:none}}
+.hero h1 span i{display:block;font-style:normal;transform:translateY(105%)}
+.hero h1 span:nth-child(2) i{font-style:italic;padding-left:.6em}
+body.entered .hero h1 span i{animation:up 1.4s cubic-bezier(.2,.8,.2,1) .3s forwards}
+body.entered .hero h1 span:nth-child(2) i{animation-delay:.42s}
+.hero .role{font-size:15px;max-width:40ch;margin:18px 0 0;opacity:.9}
 .hero-foot{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
-.cap{font-size:14px;max-width:34ch}
+.cap{font-size:14px;max-width:34ch;margin:0}
 .cap b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:28px;line-height:1.1}
 .ctrl{display:flex;gap:8px;pointer-events:auto}
-.btn{appearance:none;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.15);backdrop-filter:blur(6px);color:#fff;border-radius:999px;min-width:44px;height:44px;padding:0 18px;font:500 14px Manrope,sans-serif;cursor:pointer;transition:background .3s,color .3s}
-.btn:hover{background:#fff;color:#000}
-.btn:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.hint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);font-size:12px;color:rgba(255,255,255,.7);pointer-events:none}
+.hint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);font-size:12px;color:rgba(255,255,255,.7);pointer-events:none;white-space:nowrap}
 
 .band{padding:clamp(64px,9vw,140px) max(4vw,16px)}
 .wrap{max-width:1320px;margin:0 auto}
 h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(40px,6vw,88px);line-height:1;margin:0 0 40px;text-wrap:balance}
 h2 em{color:var(--mute)}
+.lede{font-family:"Instrument Serif",serif;font-size:clamp(24px,2.6vw,36px);line-height:1.2;max-width:30ch;margin:0 0 28px}
 .rv{opacity:0;transform:translateY(40px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
+.note{font-size:13px;color:var(--mute)}
+
+/* MUNDO 3D */
+.world{position:relative;height:520vh}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;perspective:1000px;perspective-origin:50% 50%;background:radial-gradient(ellipse at 50% 50%,#1a1714 0%,#0c0b0a 70%);touch-action:pan-y;cursor:grab}
+.stage:active{cursor:grabbing}
+.cam{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform}
+.it{position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform,opacity}
+.it button{appearance:none;border:0;padding:0;background:none;display:block;cursor:pointer;color:var(--ink);text-align:left;font:inherit}
+.it img{display:block;width:100%;height:auto;border-radius:2px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.it small{display:block;font-size:13px;color:var(--mute);margin-top:8px;white-space:nowrap}
+.world-ui{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-rows:auto 1fr auto;padding:96px max(4vw,16px) 28px}
+.world-ui h2{margin:0;font-size:clamp(36px,5vw,72px)}
+.world-ui .bar{height:1px;background:var(--line);position:relative;margin-top:16px;max-width:360px}
+.world-ui .bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0}
+.world-ui .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}
+.chip{appearance:none;border:1px solid var(--line);background:rgba(12,11,10,.6);backdrop-filter:blur(6px);color:var(--ink);border-radius:999px;min-height:36px;padding:0 14px;font:500 13px Manrope,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* LIGHTBOX */
+.lb{position:fixed;inset:0;z-index:60;background:rgba(8,7,7,.94);display:none;grid-template-rows:1fr auto;padding:72px max(4vw,16px) 28px;gap:16px}
+.lb.open{display:grid;animation:fade .5s ease}
+@keyframes fade{from{opacity:0}}
+.lb img{width:100%;height:100%;object-fit:contain;min-height:0}
+.lb .row{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.lb .x{position:absolute;top:16px;right:max(4vw,16px)}
 
 /* TRABALHOS */
 .works{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .works li{border-bottom:1px solid var(--line)}
-.works a{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:24px;align-items:baseline;padding:26px 0;text-decoration:none;transition:padding .6s cubic-bezier(.2,.8,.2,1),color .4s}
+.works a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26ch);gap:24px;align-items:center;padding:26px 0;text-decoration:none;transition:padding .6s cubic-bezier(.2,.8,.2,1),color .4s}
 .works .t{font-family:"Instrument Serif",serif;font-size:clamp(30px,4.6vw,64px);line-height:1}
-.works .l,.works .y{color:var(--mute);font-size:14px;white-space:nowrap}
+.works .l{color:var(--mute);font-size:14px}
 .works:hover a{color:var(--mute)}
 .works a:hover{color:var(--ink);padding-left:24px}
 .works .th{display:none}
-.float{position:fixed;left:0;top:0;width:min(34vw,420px);aspect-ratio:4/5;pointer-events:none;z-index:15;opacity:0;transition:opacity .4s;overflow:hidden;border-radius:4px}
+.float{position:fixed;left:0;top:0;width:min(30vw,380px);aspect-ratio:4/5;pointer-events:none;z-index:15;opacity:0;transition:opacity .4s;overflow:hidden;border-radius:3px}
 .float img{width:100%;height:100%;object-fit:cover;transform:scale(1.25);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .float.on{opacity:1}.float.on img{transform:scale(1)}
 
-/* GALERIA */
-.gal-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
-.gal-head .ctrl .btn{border-color:var(--line);color:var(--ink);background:transparent}
-.gal-head .ctrl .btn:hover{background:var(--ink);color:var(--bg)}
-.gal{--pl:calc(max(4vw,16px) + max(0px,(100vw - 2*max(4vw,16px) - 1320px)/2));display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--pl);padding:8px max(4vw,16px) 28px var(--pl);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.gal figure{flex:none;margin:0;scroll-snap-align:start;width:clamp(240px,30vw,420px)}
-.gal figure:nth-child(3n+2){width:clamp(280px,42vw,620px)}
-.gal .ph{overflow:hidden;border-radius:3px;aspect-ratio:4/5;background:#1a1816}
-.gal figure:nth-child(3n+2) .ph{aspect-ratio:3/2}
-.gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter 1s}
-.gal figure:hover img{transform:scale(1.06)}
-.gal figcaption{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mute);padding-top:10px}
-
 /* UPLOAD */
-.drop{display:grid;place-items:center;text-align:center;gap:10px;border:1px dashed #4a4540;border-radius:6px;padding:40px 20px;cursor:pointer;transition:border-color .3s,background .3s}
+.drop{position:relative;display:grid;place-items:center;text-align:center;gap:8px;border:1px dashed #4a4540;border-radius:6px;padding:36px 20px;cursor:pointer;transition:border-color .3s,background .3s;margin-top:48px}
 .drop:hover,.drop.over{border-color:var(--acc);background:rgba(255,91,46,.05)}
-.drop strong{font-family:"Instrument Serif",serif;font-weight:400;font-size:30px}
-.drop span{color:var(--mute);font-size:14px}
+.drop strong{font-family:"Instrument Serif",serif;font-weight:400;font-size:28px}
+.drop span{color:var(--mute);font-size:14px;max-width:62ch}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
 
-/* SOBRE */
-.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
-.about .ph{aspect-ratio:4/5;overflow:hidden;border-radius:3px}
-.about img{width:100%;height:120%;object-fit:cover;will-change:transform}
-.about p{font-size:17px;max-width:60ch;color:#cfcbc3}
-.about p.big{font-family:"Instrument Serif",serif;font-size:clamp(26px,2.8vw,38px);line-height:1.2;color:var(--ink)}
+/* TRAJETÓRIA */
+.story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px)}
+.story .ph{position:sticky;top:96px;aspect-ratio:4/5;overflow:hidden;border-radius:3px;align-self:start}
+.story .ph img{width:100%;height:118%;object-fit:cover;will-change:transform}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:20px;padding:22px 0;border-top:1px solid var(--line)}
+.tl .yr{font-family:"Instrument Serif",serif;font-size:30px;line-height:1;white-space:nowrap}
+.tl .yr.w{font-size:20px;color:var(--mute);padding-top:6px}
+.tl p{margin:0;color:#d6d2ca}
+.tl b{color:var(--ink);font-weight:700}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:0 32px;margin-top:56px;list-style:none;padding:0}
+.awards li{border-top:1px solid var(--line);padding:16px 0;font-size:15px;color:#d6d2ca}
+.awards li span{display:block;font-family:"Instrument Serif",serif;font-size:22px;color:var(--ink);line-height:1.2}
+
+/* CURSOS */
+.courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.course{border:1px solid var(--line);border-radius:6px;padding:28px;display:flex;flex-direction:column;gap:12px;transition:border-color .4s,background .4s}
+.course:hover{border-color:#5a534c;background:#13110f}
+.course h3{font-family:"Instrument Serif",serif;font-weight:400;font-size:30px;line-height:1.05;margin:0}
+.course p{margin:0;color:#cfcbc3;font-size:15px}
+.course .tag{font-size:13px;color:var(--acc)}
+.course.big{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:32px;background:#13110f}
+.course.big h3{font-size:clamp(34px,4vw,56px)}
+.course.big ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.course.big li{border-top:1px solid var(--line);padding-top:10px;color:#d6d2ca}
+.clients{margin-top:40px;color:var(--mute);font-size:15px}
+.clients b{color:var(--ink);font-weight:500}
 
 /* CONTATO */
 .contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px)}
-.contact .mail{font-family:"Instrument Serif",serif;font-size:clamp(28px,3.6vw,52px);text-decoration:none;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.contact .mail:hover{color:var(--acc)}
-form{display:grid;gap:18px}
+.links{display:grid;gap:0;margin-top:8px}
+.links a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 0;border-top:1px solid var(--line);text-decoration:none;font-family:"Instrument Serif",serif;font-size:clamp(24px,2.6vw,34px);transition:color .3s,padding .5s}
+.links a span{font-family:Manrope,sans-serif;font-size:13px;color:var(--mute);white-space:nowrap}
+.links a:hover{color:var(--acc);padding-left:12px}
+form{display:grid;gap:18px;align-content:start}
 label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
-input,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);padding:12px 0;min-height:44px;resize:vertical}
-input:focus,textarea:focus{border-color:var(--ink);outline:none}
-form .btn{justify-self:start;border-color:var(--ink);color:var(--ink);background:transparent}
-form .btn:hover{background:var(--ink);color:var(--bg)}
-.ok{color:var(--acc);font-size:14px;min-height:1.6em;margin:0}
+input,textarea,select{font:16px Manrope,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);padding:12px 0;min-height:44px;resize:vertical;border-radius:0}
+select option{background:var(--bg)}
+input:focus,textarea:focus,select:focus{border-color:var(--ink);outline:none}
+.wa{display:none;justify-self:start}.wa.on{display:inline-flex}
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:28px max(4vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 
-/* CURSOR */
-.cur{position:fixed;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:50;transition:width .35s,height .35s,margin .35s;display:none}
+.cur{position:fixed;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:120;transition:width .35s,height .35s,margin .35s;display:none}
 .cur.big{width:64px;height:64px;margin:-32px 0 0 -32px}
-@media (hover:hover) and (pointer:fine){.cur{display:block}body,a,button,.drop{cursor:none}}
-@media (hover:none){.works .th{display:block;width:64px;height:64px;border-radius:3px;object-fit:cover;grid-row:span 2}.works a{grid-template-columns:auto minmax(0,1fr) auto;align-items:center}.works .l{grid-column:2;grid-row:2}.works .y{grid-row:1/3;grid-column:3}.float{display:none}}
-@media(max-width:760px){.about,.contact{grid-template-columns:minmax(0,1fr)}.hero h1 span:nth-child(2) i{padding-left:.2em}nav{gap:4px 14px}nav a{font-size:13px}}
-@media(max-width:600px){header{flex-direction:column;align-items:flex-start;gap:0;padding-top:14px}nav a{padding:6px 0}.hero h1{font-size:23vw}.works .l{display:none}.hint{display:none}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero h1 span i{transform:none}.rv{opacity:1;transform:none}}
+@media (hover:hover) and (pointer:fine){.cur{display:block}body,a,button,.drop,.stage{cursor:none}}
+@media (hover:none){.works .th{display:block;width:64px;height:64px;border-radius:3px;object-fit:cover}.works a{grid-template-columns:64px minmax(0,1fr)}.works .l{grid-column:2}.float{display:none}}
+@media(max-width:860px){.story,.contact,.course.big{grid-template-columns:minmax(0,1fr)}.story .ph{position:relative;top:0;aspect-ratio:3/2}}
+@media(max-width:600px){header{padding-top:10px}nav{order:3;width:100%;gap:0 14px}nav a{font-size:13px;padding:6px 0}.snd{min-height:32px}.hero h1{font-size:19vw}.hero h1 span:nth-child(2) i{padding-left:.2em}.hint{display:none}.tl li{grid-template-columns:minmax(0,1fr);gap:6px}.works a{grid-template-columns:minmax(0,1fr);gap:6px}}
+@media (hover:none) and (max-width:600px){.works a{grid-template-columns:64px minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero h1 span i,.gate .word span{transform:none}.rv{opacity:1;transform:none}}
 </style>
 </head>
-<body>
+<body class="locked">
 <div class="cur" id="cur"></div>
+
+<div class="gate" id="gate" role="dialog" aria-label="Entrada">
+  <div>
+    <div class="word" aria-label="Rizemberg"></div>
+    <p class="sub">Fotografia · João Pessoa, Paraíba</p>
+    <div class="pct" id="pct">Carregando 0%</div>
+    <div class="go"><button class="btn solid" id="enterSnd">Entrar com som</button><button class="btn" id="enter">Entrar sem som</button></div>
+  </div>
+</div>
+
 <header>
-  <a class="logo" href="#top">Rafael Moura</a>
-  <nav><a href="#trabalhos">Trabalhos</a><a href="#galeria">Galeria</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></nav>
+  <a class="logo" href="#top">Rizemberg</a>
+  <nav>
+    <a href="#mundo">Mundo</a><a href="#trabalhos">Trabalhos</a><a href="#trajetoria">Trajetória</a><a href="#cursos">Cursos</a><a href="#contato">Contato</a>
+  </nav>
+  <button class="snd" id="snd" aria-pressed="false"><i><b></b><b></b><b></b></i>Som</button>
 </header>
 
 <section class="hero" id="top">
   <canvas id="gl"></canvas>
   <img class="fallback" id="fb" alt="">
   <div class="hero-in">
-    <h1 class="serif"><span><i>Rafael</i></span><span><i>Moura</i></span></h1>
+    <div style="align-self:center">
+      <h1 class="serif"><span><i>Rizemberg</i></span><span><i>Felipe</i></span></h1>
+      <p class="role">Fotógrafo publicitário e fotojornalista. Três décadas de estrada, da redação ao estúdio, do céu com drone à sala de aula.</p>
+    </div>
     <div class="hero-foot">
-      <p class="cap" id="cap"><b>Serra ao amanhecer</b>Mantiqueira, MG</p>
+      <p class="cap" id="cap"></p>
       <div class="ctrl"><button class="btn" id="prev" aria-label="Foto anterior">←</button><button class="btn" id="next" aria-label="Próxima foto">→</button></div>
     </div>
   </div>
   <div class="hint">Mova o mouse sobre a foto · clique para trocar</div>
 </section>
 
+<section class="world" id="mundo" aria-label="Mundo de fotos em 3D">
+  <div class="stage" id="stage">
+    <div class="cam" id="cam"></div>
+    <div class="world-ui">
+      <div><h2>O mundo <em>do Rizemberg</em></h2><div class="bar"><i id="wbar"></i></div></div>
+      <div></div>
+      <div class="foot"><div class="filters" id="filters"></div><span>Role para atravessar · arraste para explorar · clique para abrir</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <button class="btn x" id="lbx" aria-label="Fechar">Fechar ✕</button>
+  <img id="lbimg" alt="">
+  <div class="row"><p class="cap" id="lbcap"></p><div class="ctrl"><button class="btn" id="lbp" aria-label="Anterior">←</button><button class="btn" id="lbn" aria-label="Próxima">→</button></div></div>
+</div>
+
 <section class="band" id="trabalhos">
   <div class="wrap">
-    <h2 class="rv">Trabalhos <em>selecionados</em></h2>
+    <h2 class="rv">O que ele <em>fotografa</em></h2>
     <ul class="works" id="works"></ul>
+    <label class="drop rv" id="drop">
+      <strong>Coloque as fotos do Rizemberg aqui</strong>
+      <span>Arraste ou clique para escolher. As fotos entram na abertura, no mundo 3D e nas listas na hora, para ver como fica. Nada sai do seu computador.</span>
+      <input type="file" id="file" accept="image/*" multiple>
+    </label>
+    <p class="note" style="margin-top:14px">As imagens atuais são ilustrações geradas por código, só para mostrar os efeitos.</p>
   </div>
 </section>
 <div class="float" id="float"><img id="floatImg" alt=""></div>
 
-<section id="galeria" style="padding-bottom:clamp(64px,9vw,140px)">
-  <div class="band" style="padding-bottom:32px"><div class="wrap gal-head">
-    <h2 class="rv" style="margin:0">Galeria</h2>
-    <div class="ctrl"><button class="btn" id="gp" aria-label="Voltar galeria">←</button><button class="btn" id="gn" aria-label="Avançar galeria">→</button></div>
-  </div></div>
-  <div class="gal" id="gal" tabindex="0" aria-label="Galeria de fotos"></div>
-  <div style="padding:40px max(4vw,16px) 0"><div class="wrap">
-    <label class="drop rv" id="drop">
-      <strong>Teste com as fotos do fotógrafo</strong>
-      <span>Arraste aqui ou clique para escolher imagens — elas entram no efeito 3D, na lista e na galeria. Nada sai do seu computador.</span>
-      <input type="file" id="file" accept="image/*" multiple>
-    </label></div>
+<section class="band" id="trajetoria" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <h2 class="rv">Trajetória</h2>
+    <div class="story">
+      <div class="ph rv"><img id="storyImg" alt=""></div>
+      <div>
+        <p class="lede rv">Nasceu em 19 de agosto, Dia Mundial da Fotografia. Parece que o destino já tinha escolhido.</p>
+        <ol class="tl" id="tl"></ol>
+      </div>
+    </div>
+    <h3 class="serif rv" style="font-size:clamp(30px,3.4vw,48px);margin:80px 0 0">Prêmios e reconhecimentos</h3>
+    <ul class="awards" id="awards"></ul>
   </div>
 </section>
 
-<section class="band" id="sobre" style="border-top:1px solid var(--line)">
-  <div class="wrap about">
-    <div class="ph rv"><img id="aboutImg" alt="Paisagem com neblina"></div>
-    <div class="rv">
-      <h2>Sobre</h2>
-      <p class="big">Fotografo a luz que dura poucos minutos — o começo do dia, a neblina que some, a cidade que acende.</p>
-      <p>Trabalho com paisagem, ensaios ao ar livre e projetos editoriais, sempre com luz natural. Cada série nasce de muitas voltas ao mesmo lugar, esperando o momento em que ele se mostra de um jeito diferente.</p>
-      <p style="font-size:13px;color:var(--mute)">Nome, textos e imagens são de exemplo, para trocar pelos do fotógrafo.</p>
-    </div>
+<section class="band" id="cursos" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <h2 class="rv">Cursos <em>e workshops</em></h2>
+    <p class="lede rv">Mais de 90 turmas formadas em João Pessoa. Gente que chegou sem saber o que era diafragma e saiu fotografando.</p>
+    <div class="courses" id="courses"></div>
+    <p class="clients rv">Já deu aulas e treinamentos para <b>Unimed</b>, <b>SENAC</b>, <b>Estácio</b>, <b>IESP</b>, <b>UFPB</b> e agências de publicidade.</p>
   </div>
 </section>
 
 <section class="band" id="contato" style="border-top:1px solid var(--line)">
   <div class="wrap contact">
     <div class="rv">
-      <h2>Vamos <em>conversar</em></h2>
-      <a class="mail" href="mailto:contato@rafaelmoura.com.br">contato@rafaelmoura.com.br</a>
-      <p style="color:var(--mute)">Ensaios, projetos e parcerias · São Paulo, SP</p>
+      <h2>Bora <em>fotografar?</em></h2>
+      <div class="links">
+        <a href="https://wa.me/5583999218643">WhatsApp <span>(83) 99921-8643</span></a>
+        <a href="https://www.instagram.com/rizemberg_studio/">Instagram <span>@rizemberg_studio</span></a>
+        <a href="mailto:arretadojp@yahoo.com.br">E-mail <span>arretadojp@yahoo.com.br</span></a>
+        <a href="https://www.facebook.com/Rizemberg">Facebook <span>/Rizemberg</span></a>
+        <a href="https://rizemberg.blogspot.com/">Blog <span>rizemberg.blogspot.com</span></a>
+      </div>
     </div>
     <form id="form" class="rv">
-      <label>Nome<input id="fn" name="nome" required autocomplete="name"></label>
-      <label>E-mail<input id="fe" name="email" type="email" required autocomplete="email"></label>
-      <label>Mensagem<textarea id="fm" name="msg" rows="4" required></textarea></label>
-      <button class="btn" type="submit">Enviar mensagem</button>
-      <p class="ok" id="ok" role="status"></p>
+      <p class="note" style="margin:0">Monte sua mensagem e ela abre direto no WhatsApp dele.</p>
+      <label>Seu nome<input id="fn" required autocomplete="name"></label>
+      <label>Interesse<select id="fi"><option>Ensaio / book</option><option>Book de 15 anos</option><option>Casamento ou evento</option><option>Fotografia publicitária</option><option>Fotos aéreas com drone</option><option>Fotos para campanha política</option><option>Curso ou workshop</option></select></label>
+      <label>Mensagem<textarea id="fm" rows="3" placeholder="Conte rapidinho o que você precisa"></textarea></label>
+      <button class="btn solid" type="submit" style="justify-self:start">Preparar mensagem</button>
+      <a class="btn wa" id="wa" href="#">Abrir no WhatsApp →</a>
     </form>
   </div>
 </section>
 
-<footer><span>© 2026 Rafael Moura Fotografia</span><span>Projeto de extensão · protótipo</span></footer>
+<footer><span>© 2026 Rizemberg Felipe · João Pessoa, PB</span><span>Site criado em projeto de extensão</span></footer>
 
 <script>
 {
-/* ---------- fotos de exemplo geradas no navegador ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- entrada ---------- */
+const gate=$('gate');
+gate.querySelector('.word').innerHTML=[...'RIZEMBERG'].map((c,i)=>`<span style="animation-delay:${i*.05}s">${c}</span>`).join('');
+
+/* ---------- ilustrações geradas por código (trocar pelas fotos reais) ---------- */
 const W=1600,H=1000;
 const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 const mixc=(a,b,t)=>{const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
 function cv(){const c=document.createElement('canvas');c.width=W;c.height=H;return[c,c.getContext('2d')]}
-function grad(g,y0,y1,stops){const l=g.createLinearGradient(0,y0,0,y1);stops.forEach(([o,c])=>l.addColorStop(o,c));return l}
+function grad(g,y0,y1,st){const l=g.createLinearGradient(0,y0,0,y1);st.forEach(([o,c])=>l.addColorStop(o,c));return l}
 function ridge(g,base,amp,col,r,rough){g.fillStyle=col;g.beginPath();g.moveTo(0,H);const ph=[r()*9,r()*9,r()*9,r()*9],f=1+r();for(let x=0;x<=W;x+=4){const t=x/W;g.lineTo(x,base-amp*(Math.sin(t*3*f+ph[0])*.5+Math.sin(t*7*f+ph[1])*.25+rough*(Math.sin(t*19+ph[2])*.12+Math.sin(t*47+ph[3])*.05)))}g.lineTo(W,H);g.fill()}
 function glow(g,x,y,r,c){const R=g.createRadialGradient(x,y,0,x,y,r);R.addColorStop(0,c);R.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=R;g.fillRect(0,0,W,H)}
-const scenes=[
- ()=>{const[c,g]=cv(),r=rng(7);g.fillStyle=grad(g,0,H*.7,[[0,'#1d2948'],[.55,'#d9825e'],[1,'#f6d29c']]);g.fillRect(0,0,W,H);glow(g,W*.62,H*.52,520,'rgba(255,226,170,.9)');
-  for(let i=0;i<6;i++){const t=i/5;ridge(g,H*(.5+t*.38),160-t*40,mixc('#d99a86','#120d12',Math.pow(t,.7)),r,1)}return c},
- ()=>{const[c,g]=cv(),r=rng(31),hz=H*.56;g.fillStyle=grad(g,0,hz,[[0,'#0e1a33'],[.6,'#5c5d8c'],[1,'#f2a58a']]);g.fillRect(0,0,W,hz);glow(g,W*.45,hz,380,'rgba(255,200,160,.85)');
+const scenes={
+ mar:()=>{const[c,g]=cv(),r=rng(31),hz=H*.56;g.fillStyle=grad(g,0,hz,[[0,'#0e1a33'],[.6,'#5c5d8c'],[1,'#f2a58a']]);g.fillRect(0,0,W,hz);glow(g,W*.45,hz,380,'rgba(255,200,160,.85)');
   g.fillStyle=grad(g,hz,H,[[0,'#3a3b62'],[1,'#07090f']]);g.fillRect(0,hz,W,H-hz);
   for(let i=0;i<900;i++){const y=hz+Math.pow(r(),1.6)*(H-hz),sp=40+(y-hz)*.9,x=W*.45+(r()-.5)*sp*2;g.fillStyle=`rgba(255,${190+r()*50|0},150,${(.5*(1-(y-hz)/(H-hz)))*r()})`;g.fillRect(x,y,8+r()*60,1+r()*2)}return c},
- ()=>{const[c,g]=cv(),r=rng(99);g.fillStyle=grad(g,0,H,[[0,'#b9c3bf'],[1,'#e4e7e3']]);g.fillRect(0,0,W,H);
-  for(let L=0;L<5;L++){const t=L/4,col=mixc('#a4b0ab','#0f1714',t),base=H*(.45+t*.15),s=.5+t*.9;g.fillStyle=col;
-   for(let x=-40;x<W+40;x+=(22+r()*40)*s){const h=(120+r()*220)*s,w=h*.32,y=base+r()*60*s;g.beginPath();for(let k=0;k<6;k++){const yy=y-h+k*h/6,ww=w*(k+1)/6;g.moveTo(x,yy);g.lineTo(x-ww,yy+h/4);g.lineTo(x+ww,yy+h/4)}g.fill()}g.fillRect(0,base+40*s,W,H);
-   g.fillStyle=grad(g,base-80,base+180,[[0,'rgba(220,226,222,0)'],[1,'rgba(220,226,222,.55)']]);g.fillRect(0,0,W,H)}return c},
- ()=>{const[c,g]=cv(),r=rng(3);g.fillStyle=grad(g,0,H*.6,[[0,'#2c3a5a'],[.5,'#c9775c'],[1,'#f3c79a']]);g.fillRect(0,0,W,H);glow(g,W*.2,H*.45,300,'rgba(255,235,200,.8)');
-  for(let i=0;i<5;i++){const t=i/4,b=H*(.52+t*.12);ridge(g,b,90+t*60,mixc('#d98f62','#5a2a1c',t),r,0);g.save();g.globalCompositeOperation='multiply';g.fillStyle=grad(g,b-140,b+120,[[0,'rgba(255,255,255,1)'],[1,'rgba(60,20,30,.6)']]);ridge(g,b+10,90+t*60,g.fillStyle,r,0);g.restore()}return c},
- ()=>{const[c,g]=cv(),r=rng(55);g.fillStyle=grad(g,0,H,[[0,'#04050b'],[1,'#231a36']]);g.fillRect(0,0,W,H);glow(g,W*.5,H*.95,700,'rgba(255,120,70,.35)');
+ serra:(pal)=>{const[c,g]=cv(),r=rng(pal?11:7),P=pal||['#1d2948','#d9825e','#f6d29c','#d99a86','#120d12','rgba(255,226,170,.9)'];g.fillStyle=grad(g,0,H*.7,[[0,P[0]],[.55,P[1]],[1,P[2]]]);g.fillRect(0,0,W,H);glow(g,W*.62,H*.52,520,P[5]);
+  for(let i=0;i<6;i++){const t=i/5;ridge(g,H*(.5+t*.38),(pal?260:160)-t*40,mixc(P[3],P[4],Math.pow(t,.7)),r,1)}return c},
+ aereo:()=>{const[c,g]=cv(),r=rng(5);g.fillStyle='#0d5c6e';g.fillRect(0,0,W,H);const sh=y=>W*.34+Math.sin(y/170)*60+Math.sin(y/53)*14;
+  const sea=g.createLinearGradient(W*.3,0,W,0);sea.addColorStop(0,'#5fd0c8');sea.addColorStop(.25,'#1f9fb0');sea.addColorStop(1,'#0a3f5a');g.fillStyle=sea;g.fillRect(0,0,W,H);
+  for(let i=0;i<7;i++){g.fillStyle=`rgba(4,40,50,${.25+r()*.2})`;g.beginPath();g.ellipse(W*(.55+r()*.35),H*r(),80+r()*160,30+r()*60,r()*3,0,7);g.fill()}
+  for(let k=0;k<9;k++){g.strokeStyle=`rgba(255,255,255,${.5-k*.05})`;g.lineWidth=k?2:6;g.beginPath();for(let y=0;y<=H;y+=8){const x=sh(y)+18+k*(26+k*6)+Math.sin(y/30+k)*4;y?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+  g.fillStyle=grad(g,0,H,[[0,'#f1dfbf'],[1,'#e2c79a']]);g.beginPath();g.moveTo(0,0);for(let y=0;y<=H;y+=8)g.lineTo(sh(y),y);g.lineTo(0,H);g.fill();
+  g.fillStyle='#2f5a2c';g.beginPath();g.moveTo(0,0);for(let y=0;y<=H;y+=8)g.lineTo(W*.12+Math.sin(y/90)*30+r()*10,y);g.lineTo(0,H);g.fill();
+  for(let i=0;i<70;i++){g.fillStyle=`hsl(${r()*360},60%,55%)`;g.fillRect(sh(i*14)-40-r()*90,i*14,6,6)}
+  for(let i=0;i<6;i++){const x=W*(.55+r()*.4),y=H*r();g.fillStyle='#fff';g.fillRect(x,y,26,8);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x-60,y+2,60,3)}return c},
+ cidade:()=>{const[c,g]=cv(),r=rng(55);g.fillStyle=grad(g,0,H,[[0,'#04050b'],[1,'#231a36']]);g.fillRect(0,0,W,H);glow(g,W*.5,H*.95,700,'rgba(255,120,70,.35)');
   for(let x=0;x<W;){const w=60+r()*120,h=H*(.25+r()*.55);g.fillStyle=mixc('#0a0a12','#15121f',r());g.fillRect(x,H-h,w,h);for(let wy=H-h+14;wy<H;wy+=18)for(let wx=x+8;wx<x+w-8;wx+=14)if(r()>.62){g.fillStyle=`rgba(255,${180+r()*60|0},${100+r()*60|0},${.4+r()*.6})`;g.fillRect(wx,wy,6,9)}x+=w+2}
-  g.globalCompositeOperation='screen';for(let i=0;i<46;i++){const hue=[[255,140,80],[255,210,140],[120,170,255],[255,90,120]][i%4];glow(g,r()*W,H*.55+r()*H*.45,20+r()*90,`rgba(${hue},${.25+r()*.4})`)}g.globalCompositeOperation='source-over';return c}
+  g.globalCompositeOperation='screen';for(let i=0;i<46;i++){const hue=[[255,140,80],[255,210,140],[120,170,255],[255,90,120]][i%4];glow(g,r()*W,H*.55+r()*H*.45,20+r()*90,`rgba(${hue},${.25+r()*.4})`)}g.globalCompositeOperation='source-over';return c},
+ estudio:()=>{const[c,g]=cv(),r=rng(77);g.fillStyle='#2a2522';g.fillRect(0,0,W,H);glow(g,W*.5,H*.42,760,'rgba(214,170,140,.75)');
+  g.fillStyle='#110e0d';g.beginPath();g.ellipse(W*.5,H*.36,95,118,0,0,7);g.fill();g.beginPath();g.moveTo(W*.5-70,H*.52);g.quadraticCurveTo(W*.5,H*.6,W*.5+70,H*.52);g.lineTo(W*.5+260,H);g.lineTo(W*.5-260,H);g.fill();
+  g.fillStyle='#110e0d';g.fillRect(W*.5-40,H*.45,80,90);
+  g.strokeStyle='rgba(255,214,170,.55)';g.lineWidth=5;g.beginPath();g.ellipse(W*.5,H*.36,95,118,0,-1.2,.9);g.stroke();
+  g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,H*.82,W,H*.18);
+  [[.12,'#3b3330'],[.88,'#3b3330']].forEach(([x,col])=>{g.fillStyle=col;g.fillRect(W*x-4,H*.2,8,H*.7);glow(g,W*x,H*.2,140,'rgba(255,240,220,.5)')});return c}
+};
+const andes=()=>scenes.serra(['#41566b','#8fa8a4','#d9e2d6','#a9bdb2','#1d2a24','rgba(255,250,235,.6)']);
+const data=[
+ {k:'mar',t:'Nascer do sol no mar',l:'Litoral da Paraíba',c:'Paisagem'},
+ {k:'aereo',t:'Litoral visto do alto',l:'Fotografia aérea com drone',c:'Aérea'},
+ {k:'estudio',t:'Retrato em estúdio',l:'Books e retratos',c:'Retrato'},
+ {k:'andes',t:'Cordilheira',l:'Cobertura internacional · Peru',c:'Fotojornalismo'},
+ {k:'cidade',t:'Cidade acesa',l:'João Pessoa à noite',c:'Paisagem'},
+ {k:'serra',t:'Amanhecer no interior',l:'Serra da Borborema',c:'Paisagem'}
 ];
-const meta=[['Serra ao amanhecer','Mantiqueira, MG','2026'],['Maré baixa','Ilhabela, SP','2025'],['Floresta em neblina','Campos do Jordão, SP','2025'],['Dunas','Lençóis Maranhenses, MA','2024'],['Cidade acesa','São Paulo, SP','2026']];
-let photos=scenes.map((f,i)=>{const c=f();return{src:c.toDataURL('image/jpeg',.86),el:c,w:W,h:H,t:meta[i][0],l:meta[i][1],y:meta[i][2]}});
+let photos=[];
+function buildPhotos(){photos=data.map(d=>{const el=d.k==='andes'?andes():scenes[d.k]();return{...d,el,src:el.toDataURL('image/jpeg',.85),w:W,h:H}})}
 
-/* ---------- WebGL: distorção com o mouse + transição líquida ---------- */
-const can=document.getElementById('gl'),gl=can.getContext('webgl',{antialias:false});
-const fb=document.getElementById('fb');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let cur=0,nxt=0,prog=0,anim=null,tex=[],U={};
+/* ---------- WebGL da abertura ---------- */
+const can=$('gl'),gl=can.getContext('webgl',{antialias:false}),fb=$('fb');
+let cur=0,nxt=0,prog=0,anim=null,tex=[],U={},ok=!!gl;
 const VS='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
 const FS=`precision highp float;varying vec2 v;uniform sampler2D t0,t1;uniform float prog,time,str;uniform vec2 mouse,res,ir0,ir1;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -234,84 +360,149 @@ vec2 off=dir*w*.035*rip+vec2(n(uv*3.+time*.15)-.5,n(uv*3.-time*.15+7.)-.5)*.008;
 float k=n(uv*3.5+2.)*.65+n(uv*11.)*.35;float m=smoothstep(k,k+.18,prog*1.18);float mid=m*(1.-m)*4.;
 vec2 o2=vec2((k-.5)*.08,.12*(k-.5))*mid;float sp=w*.012+mid*.01;
 vec3 a=smp(t0,uv+off+o2,ir0,sp,dir),b=smp(t1,uv+off-o2,ir1,sp,dir);vec3 c=mix(a,b,m);
-c+=vec3(1.,.36,.18)*smoothstep(.0,.06,abs(m-.5)<.08?.06-abs(m-.5)*.7:0.)*mid*.5;
+c+=vec3(1.,.36,.18)*(1.-smoothstep(0.,.08,abs(m-.5)))*mid*.35;
 c*=1.-.55*pow(length(v-.5)*1.25,2.2);c+=(h(uv*res+fract(time)*100.)-.5)*.07;gl_FragColor=vec4(c,1.);}`;
 function mk(src,t){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);return s}
 function upload(img){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
  [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t}
-let ok=!!gl;
 if(ok){try{const pr=gl.createProgram();gl.attachShader(pr,mk(VS,gl.VERTEX_SHADER));gl.attachShader(pr,mk(FS,gl.FRAGMENT_SHADER));gl.linkProgram(pr);gl.useProgram(pr);
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const pl=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
- ['t0','t1','prog','time','str','mouse','res','ir0','ir1'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));gl.uniform1i(U.t0,0);gl.uniform1i(U.t1,1);
- tex=photos.map(p=>upload(p.el))}catch(e){ok=false;console.log(e)}}
-if(!ok){can.style.display='none';fb.style.display='block';fb.src=photos[0].src}
-
-const mouse={x:.5,y:.5,tx:.5,ty:.5,s:0,ts:.35};
-const hero=document.querySelector('.hero');
-hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();const nx=(e.clientX-r.left)/r.width,ny=1-(e.clientY-r.top)/r.height;mouse.ts=Math.min(1.6,.5+Math.hypot(nx-mouse.tx,ny-mouse.ty)*40);mouse.tx=nx;mouse.ty=ny});
+ ['t0','t1','prog','time','str','mouse','res','ir0','ir1'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));gl.uniform1i(U.t0,0);gl.uniform1i(U.t1,1)}catch(e){ok=false;console.log(e)}}
+if(!ok){can.style.display='none';fb.style.display='block'}
+const mouse={x:.5,y:.5,tx:.5,ty:.5,s:0,ts:.35},hero=document.querySelector('.hero');
+hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=1-(e.clientY-r.top)/r.height;mouse.ts=Math.min(1.6,.5+Math.hypot(nx-mouse.tx,ny-mouse.ty)*40);mouse.tx=nx;mouse.ty=ny});
 hero.addEventListener('pointerleave',()=>mouse.ts=.2);
 function resize(){const d=Math.min(devicePixelRatio,2);can.width=can.clientWidth*d;can.height=can.clientHeight*d;if(ok)gl.viewport(0,0,can.width,can.height)}
 const roH=new ResizeObserver(resize);roH.observe(can);
-const cap=document.getElementById('cap');
-function setCap(i){cap.innerHTML='';const b=document.createElement('b');b.textContent=photos[i].t;cap.append(b,document.createTextNode(photos[i].l))}
-function go(i){i=(i+photos.length)%photos.length;if(i===cur||anim)return;nxt=i;setCap(i);if(!ok||reduce){cur=i;fb.src=photos[i].src;return}const t0=performance.now();anim=t=>{const p=Math.min(1,(t-t0)/1700);prog=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;if(p>=1){cur=nxt;prog=0;anim=null}}}
-document.getElementById('next').onclick=e=>{e.stopPropagation();go(cur+1);restart()};
-document.getElementById('prev').onclick=e=>{e.stopPropagation();go(cur-1);restart()};
+function setCap(el,p){el.innerHTML='';const b=document.createElement('b');b.textContent=p.t;el.append(b,document.createTextNode(p.l))}
+function go(i){i=(i+photos.length)%photos.length;if(i===cur||anim)return;nxt=i;setCap($('cap'),photos[i]);if(!ok||reduce){cur=nxt=i;fb.src=photos[i].src;return}const t0=performance.now();anim=t=>{const p=Math.min(1,(t-t0)/1700);prog=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;if(p>=1){cur=nxt;prog=0;anim=null}}}
+$('next').onclick=()=>{go(cur+1);restart()};$('prev').onclick=()=>{go(cur-1);restart()};
 can.addEventListener('click',()=>{go(cur+1);restart()});
-let timer;function restart(){clearInterval(timer);timer=setInterval(()=>go(cur+1),7000)}restart();
-function frame(t){requestAnimationFrame(frame);if(anim)anim(t);mouse.x+=(mouse.tx-mouse.x)*.08;mouse.y+=(mouse.ty-mouse.y)*.08;mouse.ts+=(.35-mouse.ts)*.02;mouse.s+=(mouse.ts-mouse.s)*.08;
- if(!ok||hero.getBoundingClientRect().bottom<0)return;
- gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[cur]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[nxt]);
- gl.uniform1f(U.prog,prog);gl.uniform1f(U.time,reduce?0:t/1000);gl.uniform1f(U.str,reduce?0:mouse.s);gl.uniform2f(U.mouse,mouse.x,mouse.y);gl.uniform2f(U.res,can.width,can.height);
- gl.uniform2f(U.ir0,photos[cur].w,photos[cur].h);gl.uniform2f(U.ir1,photos[nxt].w,photos[nxt].h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
-requestAnimationFrame(frame);
+let timer;function restart(){clearInterval(timer);timer=setInterval(()=>go(cur+1),7000)}
 
-/* ---------- lista de trabalhos com prévia flutuante ---------- */
-const works=document.getElementById('works'),flt=document.getElementById('float'),fImg=document.getElementById('floatImg');
-const gal=document.getElementById('gal'),aboutImg=document.getElementById('aboutImg');
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function render(){
- works.innerHTML=photos.map((p,i)=>`<li class="rv"><a href="#top" data-i="${i}"><img class="th" src="${p.src}" alt=""><span class="t">${esc(p.t)}</span><span class="l">${esc(p.l)}</span><span class="y">${esc(p.y)}</span></a></li>`).join('');
- const g=[...photos,...photos].slice(0,Math.max(8,photos.length));
- gal.innerHTML=g.map((p,i)=>`<figure><div class="ph"><img src="${p.src}" alt="${esc(p.t)}" loading="lazy" style="object-position:${(i*37)%100}% 50%"></div><figcaption><span>${esc(p.t)}</span><span>${esc(p.y)}</span></figcaption></figure>`).join('');
- aboutImg.src=photos[Math.min(2,photos.length-1)].src;
- works.querySelectorAll('a').forEach(a=>{const i=+a.dataset.i;a.onmouseenter=()=>{fImg.src=photos[i].src;flt.classList.add('on')};a.onmouseleave=()=>flt.classList.remove('on');a.onclick=()=>{go(i);restart()}});
- observe()}
-const fp={x:0,y:0,tx:0,ty:0};
-addEventListener('pointermove',e=>{fp.tx=e.clientX;fp.ty=e.clientY;cp.tx=e.clientX;cp.ty=e.clientY});
-function floatLoop(){requestAnimationFrame(floatLoop);const dx=fp.tx-fp.x;fp.x+=dx*.12;fp.y+=(fp.ty-fp.y)*.12;const w=flt.offsetWidth,h=flt.offsetHeight;
- flt.style.transform=`translate(${fp.x-w/2}px,${fp.y-h/2}px) rotate(${Math.max(-12,Math.min(12,dx*.08))}deg)`;
- cp.x+=(cp.tx-cp.x)*.25;cp.y+=(cp.ty-cp.y)*.25;cr.style.transform=`translate(${cp.x}px,${cp.y}px)`;
- const r=aboutImg.parentElement.getBoundingClientRect();if(!reduce&&r.top<innerHeight&&r.bottom>0)aboutImg.style.transform=`translateY(${(r.top/innerHeight-1)*8}%)`}
-const cr=document.getElementById('cur'),cp={x:0,y:0,tx:0,ty:0};
-document.addEventListener('pointerover',e=>cr.classList.toggle('big',!!e.target.closest('a,button,.drop,canvas,.gal figure')));
-requestAnimationFrame(floatLoop);
+/* ---------- mundo 3D ---------- */
+const stage=$('stage'),cam=$('cam'),world=$('mundo');
+const GAP=520;let items=[],filter='Todos',depth=0;
+const cats=['Todos',...new Set(data.map(d=>d.c))];
+function buildWorld(){const r=rng(13),list=photos.filter(p=>filter==='Todos'||p.c===filter);const n=Math.max(14,list.length);
+ const narrow=innerWidth<700;items=[];cam.innerHTML='';
+ for(let i=0;i<n;i++){const p=list[i%list.length],ang=i*2.39996+r()*.4,rad=(narrow?120:340)+r()*(narrow?160:420);
+  const el=document.createElement('div');el.className='it';const w=(narrow?170:300)+r()*(narrow?60:200);el.style.width=w+'px';
+  const b=document.createElement('button');b.setAttribute('aria-label','Abrir '+p.t);const im=document.createElement('img');im.src=p.src;im.alt=p.t;im.draggable=false;const s=document.createElement('small');s.textContent=p.t;b.append(im,s);el.append(b);
+  b.onclick=()=>{if(!moved)openLb(photos.indexOf(p))};cam.append(el);
+  items.push({el,x:Math.cos(ang)*rad*1.5-w/2,y:Math.sin(ang)*rad*.8-w*.3,z:-300-i*GAP,ry:(r()-.5)*24})}
+ depth=n*GAP}
+const pan={x:0,y:0,tx:0,ty:0,vx:0},tilt={x:0,y:0};let drag=null,moved=false;
+stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,px:pan.tx,py:pan.ty};moved=false});
+addEventListener('pointerup',()=>drag=null);
+stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();tilt.x=((e.clientY-r.top)/r.height-.5);tilt.y=((e.clientX-r.left)/r.width-.5);
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;pan.tx=Math.max(-700,Math.min(700,drag.px+dx*1.4));if(e.pointerType==='mouse')pan.ty=Math.max(-400,Math.min(400,drag.py+dy*1.4))}});
+$('filters').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c==='Todos'}">${esc(c)}</button>`).join('');
+$('filters').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.textContent;$('filters').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));buildWorld()});
+function worldFrame(){const r=world.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+ const p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));$('wbar').style.width=(p*100)+'%';
+ const camZ=p*(depth-200);pan.x+=(pan.tx-pan.x)*.08;pan.y+=(pan.ty-pan.y)*.08;
+ cam.style.transform=`translate3d(${pan.x}px,${pan.y}px,0) rotateX(${reduce?0:-tilt.x*6}deg) rotateY(${reduce?0:tilt.y*8}deg)`;
+ for(const it of items){const z=it.z+camZ;const vis=z>500?0:z>150?1-(z-150)/350:z<-3600?0:z<-2200?1-(-2200-z)/1400:1;
+  it.el.style.opacity=vis.toFixed(3);it.el.style.visibility=vis<=0?'hidden':'visible';it.el.style.transform=`translate3d(${it.x}px,${it.y}px,${z}px) rotateY(${it.ry}deg)`}}
+
+/* ---------- lightbox ---------- */
+const lb=$('lb');let lbi=0;
+function openLb(i){lbi=i;const p=photos[i];$('lbimg').src=p.src;$('lbimg').alt=p.t;setCap($('lbcap'),p);lb.classList.add('open');$('lbx').focus()}
+function closeLb(){lb.classList.remove('open')}
+$('lbx').onclick=closeLb;$('lbp').onclick=()=>openLb((lbi-1+photos.length)%photos.length);$('lbn').onclick=()=>openLb((lbi+1)%photos.length);
+addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowRight')$('lbn').click();if(e.key==='ArrowLeft')$('lbp').click()});
+
+/* ---------- trabalhos ---------- */
+const areas=[
+ ['Publicidade','Campanhas e produtos para agências e marcas',2],
+ ['Fotojornalismo','Da redação do O Norte e do Jornal da Paraíba à cobertura internacional',3],
+ ['Fotografia aérea','Imagens com drone',1],
+ ['Books de 15 anos','Estúdio ou locações ao ar livre',2],
+ ['Casamentos e eventos','O dia inteiro contado em imagens',4],
+ ['Campanhas políticas','Fotos profissionais para candidatos e redes sociais',5]];
+const works=$('works'),flt=$('float'),fImg=$('floatImg');
+function renderWorks(){works.innerHTML=areas.map(([t,l,i],n)=>`<li class="rv"><a href="#contato" data-i="${i}"><img class="th" src="${photos[i%photos.length].src}" alt=""><span class="t">${esc(t)}</span><span class="l">${esc(l)}</span></a></li>`).join('');
+ works.querySelectorAll('a').forEach(a=>{const i=+a.dataset.i%photos.length;a.onmouseenter=()=>{fImg.src=photos[i].src;flt.classList.add('on')};a.onmouseleave=()=>flt.classList.remove('on')});
+ $('storyImg').src=photos[3%photos.length].src;observe()}
+
+/* ---------- trajetória, prêmios, cursos ---------- */
+$('tl').innerHTML=[
+ ['1974','Nasce em <b>19 de agosto</b>, Dia Mundial da Fotografia.'],
+ ['1995','Começa como <b>auxiliar de laboratório</b> no jornal O Norte, revelando as fotos dos outros antes de fazer as suas.'],
+ ['Redação','Fotojornalista no O Norte e no <b>Jornal da Paraíba</b>, onde se torna o primeiro fotojornalista internacional do jornal, cobrindo Bolívia, Peru e Machu Picchu.',1],
+ ['Formação','Publicidade e marketing, e curso de cinema na <b>New York Film Academy</b>.',1],
+ ['2008','Abre o blog, que vira o diário de bordo dos cursos, ensaios e projetos.'],
+ ['2017','Forma a <b>90ª turma</b> do curso de fotografia e abre o novo estúdio.'],
+ ['2018','Lança o <b>Projeto 15x3 — Todas as idades para elas</b>, com mulheres maduras como modelos, no Dia Internacional da Mulher.'],
+ ['2026','Workshop de <b>fotografia para campanha política</b> em João Pessoa.']
+].map(([y,t,w])=>`<li class="rv"><span class="yr${w?' w':''}">${y}</span><p>${t}</p></li>`).join('');
+$('awards').innerHTML=[
+ ['Prêmio AETC de Jornalismo','Categoria fotografia'],['Prêmio Yazigi de Fotografia',''],['Sesc Vídeo Festival','Com seu primeiro videoclipe'],
+ ['Concurso Lambe-lambe','Menção honrosa'],['Troféu Imprensa','2007'],['Votos de aplauso','Dois da Assembleia Legislativa e um de Câmara Municipal'],
+ ['Exposição com Roberto Guedes','Fundação Casa de José Américo']
+].map(([a,b])=>`<li class="rv"><span>${a}</span>${b}</li>`).join('');
+$('courses').innerHTML=`<article class="course big rv"><div><span class="tag">Carro-chefe</span><h3>Curso Avançado de Fotografia</h3><p style="margin-top:12px">Para quem quer sair do automático de vez e fotografar com intenção.</p></div><ul><li>4 encontros presenciais, um por semana</li><li>Prática com modelo ao vivo</li><li>Certificado ao final</li><li>Parcelamento facilitado</li></ul></article>`+
+[['Fotografia com celular','Todas as idades','Rápido e acessível, para qualquer modelo de celular ou câmera.'],
+ ['Fotografia para crianças','Kids','O primeiro curso de fotografia com celular para crianças em João Pessoa.'],
+ ['Photoshop','Com Magno Lima','Tratamento e edição de imagens com o designer gráfico Magno Lima.'],
+ ['Fotografia de campanha política','Workshop · 2026','Como produzir imagens fortes para candidatos e redes sociais. Vagas limitadas.'],
+ ['Saídas fotográficas','Prática na rua','Aulas de campo pela cidade, como a saída no Mercado Central de João Pessoa.']
+].map(([t,g,p])=>`<article class="course rv"><span class="tag">${g}</span><h3>${t}</h3><p>${p}</p><a class="btn" href="#contato" style="margin-top:auto;align-self:flex-start;color:var(--ink);border-color:var(--line)">Quero saber mais</a></article>`).join('');
+
+/* ---------- contato via WhatsApp ---------- */
+$('form').addEventListener('submit',e=>{e.preventDefault();const msg=`Olá, Rizemberg! Sou ${$('fn').value.trim()}. Tenho interesse em: ${$('fi').value}.${$('fm').value.trim()?'\n'+$('fm').value.trim():''}`;
+ const a=$('wa');a.href='https://wa.me/5583999218643?text='+encodeURIComponent(msg);a.classList.add('on');a.focus()});
+
+/* ---------- som ambiente (ondas do mar) ---------- */
+let ac=null,master=null;
+function startSound(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const len=ac.sampleRate*4,buf=ac.createBuffer(2,len,ac.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);let last=0;for(let i=0;i<len;i++){last=(last+.02*(Math.random()*2-1))/1.02;d[i]=last*3.2}}
+  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;
+  const swell=ac.createGain();swell.gain.value=.5;const lfo=ac.createOscillator();lfo.frequency.value=.09;const lg=ac.createGain();lg.gain.value=.45;lfo.connect(lg).connect(swell.gain);
+  master=ac.createGain();master.gain.value=0;src.connect(lp).connect(swell).connect(master).connect(ac.destination);src.start();lfo.start()}
+ ac.resume();master.gain.setTargetAtTime(.5,ac.currentTime,.8);$('snd').classList.add('on');$('snd').setAttribute('aria-pressed','true')}catch(e){console.log(e)}}
+function stopSound(){if(master)master.gain.setTargetAtTime(0,ac.currentTime,.4);$('snd').classList.remove('on');$('snd').setAttribute('aria-pressed','false')}
+$('snd').onclick=()=>$('snd').classList.contains('on')?stopSound():startSound();
+
+/* ---------- cursor, prévia flutuante, parallax ---------- */
+const cr=$('cur'),cp={x:0,y:0,tx:0,ty:0},fp={x:0,y:0,tx:0,ty:0};
+addEventListener('pointermove',e=>{fp.tx=cp.tx=e.clientX;fp.ty=cp.ty=e.clientY});
+document.addEventListener('pointerover',e=>cr.classList.toggle('big',!!e.target.closest('a,button,.drop,canvas,select')));
 
 /* ---------- revelar ao rolar ---------- */
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.12});
 function observe(){document.querySelectorAll('.rv:not(.in)').forEach(el=>io.observe(el))}
 
-/* ---------- galeria: botões e setas ---------- */
-const step=d=>{const f=gal.querySelector('figure');gal.scrollBy({left:d*((f?f.offsetWidth:300)+20),behavior:'smooth'})};
-document.getElementById('gp').onclick=()=>step(-1);document.getElementById('gn').onclick=()=>step(1);
-gal.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+/* ---------- laço de animação ---------- */
+function frame(t){requestAnimationFrame(frame);if(anim)anim(t);
+ mouse.x+=(mouse.tx-mouse.x)*.08;mouse.y+=(mouse.ty-mouse.y)*.08;mouse.ts+=(.35-mouse.ts)*.02;mouse.s+=(mouse.ts-mouse.s)*.08;
+ const dx=fp.tx-fp.x;fp.x+=dx*.12;fp.y+=(fp.ty-fp.y)*.12;flt.style.transform=`translate(${fp.x-flt.offsetWidth/2}px,${fp.y-flt.offsetHeight/2}px) rotate(${Math.max(-12,Math.min(12,dx*.08))}deg)`;
+ cp.x+=(cp.tx-cp.x)*.25;cp.y+=(cp.ty-cp.y)*.25;cr.style.transform=`translate(${cp.x}px,${cp.y}px)`;
+ const si=$('storyImg'),r=si.parentElement.getBoundingClientRect();if(!reduce&&r.top<innerHeight&&r.bottom>0)si.style.transform=`translateY(${(r.top/innerHeight-1)*7}%)`;
+ worldFrame();
+ if(!ok||!tex.length||hero.getBoundingClientRect().bottom<0)return;
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[cur]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[nxt]);
+ gl.uniform1f(U.prog,prog);gl.uniform1f(U.time,reduce?0:t/1000);gl.uniform1f(U.str,reduce?0:mouse.s);gl.uniform2f(U.mouse,mouse.x,mouse.y);gl.uniform2f(U.res,can.width,can.height);
+ gl.uniform2f(U.ir0,photos[cur].w,photos[cur].h);gl.uniform2f(U.ir1,photos[nxt].w,photos[nxt].h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 
-/* ---------- testar com fotos próprias ---------- */
-const drop=document.getElementById('drop'),file=document.getElementById('file');
+function applyPhotos(){cur=nxt=0;prog=0;anim=null;if(ok)tex=photos.map(p=>upload(p.el));else fb.src=photos[0].src;setCap($('cap'),photos[0]);renderWorks();buildWorld()}
+
+/* ---------- fotos próprias ---------- */
+const drop=$('drop'),file=$('file');
 function load(files){const list=[...files].filter(f=>f.type.startsWith('image/'));if(!list.length)return;
- Promise.all(list.map(f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>res({src:u,el:im,w:im.naturalWidth,h:im.naturalHeight,t:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' '),l:'Sua foto',y:'2026'});im.onerror=()=>res(null);im.src=u}))).then(arr=>{
-  arr=arr.filter(Boolean);if(!arr.length)return;photos=arr;cur=nxt=0;prog=0;anim=null;
-  if(ok)tex=photos.map(p=>upload(p.el));else fb.src=photos[0].src;setCap(0);render();drop.querySelector('strong').textContent=`${arr.length} foto(s) carregada(s)`})}
+ Promise.all(list.map((f,i)=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>res({src:u,el:im,w:im.naturalWidth,h:im.naturalHeight,t:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' '),l:'Foto de Rizemberg Felipe',c:'Fotos'});im.onerror=()=>res(null);im.src=u}))).then(arr=>{
+  arr=arr.filter(Boolean);if(!arr.length)return;photos=arr;filter='Todos';$('filters').style.display='none';applyPhotos();drop.querySelector('strong').textContent=`${arr.length} foto(s) carregada(s)`})}
 file.onchange=()=>load(file.files);
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>load(e.dataTransfer.files));
 
-/* ---------- formulário ---------- */
-document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const n=document.getElementById('fn').value.trim().split(' ')[0];
- document.getElementById('ok').textContent=`Obrigado, ${n}! (Protótipo: a mensagem ainda não é enviada de verdade.)`;e.target.reset()});
-
-render();
+/* ---------- início ---------- */
+let pc=0;const pt=setInterval(()=>{pc=Math.min(pc+7,photos.length?100:90);$('pct').textContent=`Carregando ${pc}%`;if(pc>=100){clearInterval(pt);gate.classList.add('ready');$('enterSnd').focus()}},60);
+setTimeout(()=>{buildPhotos();applyPhotos();requestAnimationFrame(frame)},80);
+function enter(snd){if(snd)startSound();gate.classList.add('out');document.body.classList.remove('locked');document.body.classList.add('entered');restart();setTimeout(()=>gate.remove(),1400)}
+$('enter').onclick=()=>enter(false);$('enterSnd').onclick=()=>enter(true);
 }
 </script>
 </body>
