@@ -164,7 +164,7 @@ h2 em{color:var(--mute)}
 .links a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 0;border-top:1px solid var(--line);text-decoration:none;font-family:"Instrument Serif",serif;font-size:clamp(24px,2.6vw,34px);transition:color .3s,padding .5s}
 .links a span{font-family:Manrope,sans-serif;font-size:13px;color:var(--mute);white-space:nowrap}
 .loc{color:#cfcbc3;font-size:15px;margin:24px 0 0}.loc b,.prices b{color:var(--ink);font-weight:700;display:block}
-.prices{margin-top:24px;padding:22px;border:1px solid var(--line);border-radius:6px;background:#13110f}.prices p{margin:0;color:#cfcbc3;font-size:15px}.prices .cta{margin-top:16px}.prices .btn{color:var(--ink);border-color:var(--line)}.prices .btn.solid{color:var(--bg);border-color:var(--ink)}
+.prices{margin-top:40px;padding:22px;border:1px solid var(--line);border-radius:6px;background:#13110f}.prices p{margin:0;color:#cfcbc3;font-size:15px}.prices .cta{margin-top:16px}.prices .btn{color:var(--ink);border-color:var(--line)}.prices .btn.solid{color:var(--bg);border-color:var(--ink)}
 .links a:hover{color:var(--acc);padding-left:12px}
 form{display:grid;gap:18px;align-content:start}
 label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
@@ -285,10 +285,10 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
         <a href="https://rizemberg.blogspot.com/">Blog <span>rizemberg.blogspot.com</span></a>
       </div>
       <p class="loc"><b>Onde atende:</b> João Pessoa e região, Paraíba. Ensaios em estúdio ou em locações externas.</p>
-      <div class="prices"><p><b>Valores e pacotes</b> Tire suas dúvidas sobre preços com o assistente virtual do Rizemberg ou direto pelo WhatsApp.</p><div class="cta"><a class="btn solid" id="botLink" href="#">Falar com o assistente</a><a class="btn" href="https://wa.me/5583999218643">WhatsApp</a></div>
-      </div>
+
     </div>
-    <form id="form" class="rv">
+    <div class="rv">
+    <form id="form">
       <p class="note" style="margin:0">Monte sua mensagem e ela abre direto no WhatsApp dele.</p>
       <label>Seu nome<input id="fn" required autocomplete="name"></label>
       <label>Interesse<select id="fi"><option>Ensaio / book</option><option>Book de 15 anos</option><option>Casamento ou evento</option><option>Fotografia publicitária</option><option>Fotos aéreas com drone</option><option>Fotos para campanha política</option><option>Curso ou workshop</option></select></label>
@@ -296,6 +296,9 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
       <button class="btn solid" type="submit" style="justify-self:start">Preparar mensagem</button>
       <a class="btn wa" id="wa" href="#">Abrir no WhatsApp →</a>
     </form>
+<div class="prices"><p><b>Valores e pacotes</b> Tire suas dúvidas sobre preços e organize seu pedido de orçamento com o Rizemberg Atende, o assistente virtual dele, ou fale direto pelo WhatsApp.</p><div class="cta"><a class="btn solid" id="botLink" href="#" target="_blank" rel="noopener">Rizemberg Atende</a><a class="btn" href="https://wa.me/5583999218643" target="_blank" rel="noopener">WhatsApp</a></div>
+      </div>
+    </div>
   </div>
 </section>
 
