@@ -142,7 +142,9 @@ h2 em{color:var(--mute);padding-left:.08em}
 .tl .yr.w{font-size:20px;color:var(--mute);padding-top:6px}
 .tl p{margin:0;color:#d6d2ca}
 .tl b{color:var(--ink);font-weight:700}
-.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:0 32px;margin-top:56px;list-style:none;padding:0}
+.awards{display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px;margin-top:56px;list-style:none;padding:0}
+@media(min-width:600px){.awards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){.awards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .awards li{border-top:1px solid var(--line);padding:16px 0;font-size:15px;color:#d6d2ca}
 .awards li span{display:block;font-family:"Bodoni Moda",Didot,"Bodoni 72",Georgia,serif;font-size:22px;color:var(--ink);line-height:1.2}
 
@@ -264,7 +266,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
       </div>
     </div>
     <h3 class="serif rv" style="font-size:clamp(30px,3.4vw,48px);margin:80px 0 0">Prêmios e reconhecimentos</h3>
-    <ul class="awards" id="awards"><li class="rv"><span>Prêmio AETC de Jornalismo</span>Categoria fotografia</li><li class="rv"><span>Prêmio Yazigi de Fotografia</span></li><li class="rv"><span>Sesc Vídeo Festival</span>Com seu primeiro videoclipe</li><li class="rv"><span>Concurso Lambe-lambe</span>Menção honrosa</li><li class="rv"><span>Troféu Imprensa</span>2007</li><li class="rv"><span>Votos de aplauso</span>Dois da Assembleia Legislativa e um de Câmara Municipal</li><li class="rv"><span>Exposição com Roberto Guedes</span>Fundação Casa de José Américo</li></ul>
+    <ul class="awards" id="awards"><li class="rv"><span>Prêmio AETC de Jornalismo</span>Categoria fotografia</li><li class="rv"><span>Prêmio Yazigi de Fotografia</span></li><li class="rv"><span>Sesc Vídeo Festival</span>Com seu primeiro videoclipe</li><li class="rv"><span>Concurso Lambe-lambe</span>Menção honrosa</li><li class="rv"><span>Troféu Imprensa</span>2007</li><li class="rv"><span>Votos de aplauso</span>Dois, da Assembleia Legislativa</li><li class="rv"><span>Voto de aplauso</span>Câmara Municipal</li><li class="rv"><span>Exposição com Roberto Guedes</span>Fundação Casa de José Américo</li></ul>
   </div>
 </section>
 
