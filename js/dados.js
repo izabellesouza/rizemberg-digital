@@ -5,7 +5,7 @@
 
 /* Endereço do Rizemberg Atende (assistente virtual).
    Enquanto estiver vazio, o botão "Rizemberg Atende" abre o WhatsApp. */
-const CHATBOT_URL = 'https://thiagofernandess.github.io/rizemberg-atende/';
+const CHATBOT_URL = 'https://rizemberg-atende.pages.dev/';
 
 /* Foto de perfil usada na seção "Trajetória".
    {S} é trocado automaticamente pelo tamanho da imagem. */
