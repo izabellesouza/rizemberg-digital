@@ -296,7 +296,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
       <button class="btn solid" type="submit" style="justify-self:start">Preparar mensagem</button>
       <a class="btn wa" id="wa" href="#">Abrir no WhatsApp →</a>
     </form>
-<div class="prices"><p><b>Valores e pacotes</b> Tire suas dúvidas sobre preços e organize seu pedido de orçamento com o Rizemberg Atende, o assistente virtual dele, ou fale direto pelo WhatsApp.</p><div class="cta"><a class="btn solid" id="botLink" href="#" target="_blank" rel="noopener">Rizemberg Atende</a><a class="btn" href="https://wa.me/5583999218643" target="_blank" rel="noopener">WhatsApp</a></div>
+<div class="prices"><p><b>Valores e pacotes</b> Tire suas dúvidas sobre preços e organize seu pedido de orçamento com o Rizemberg Atende, o assistente virtual do fotógrafo.</p><div class="cta"><a class="btn solid" id="botLink" href="#" target="_blank" rel="noopener">Rizemberg Atende</a></div>
       </div>
     </div>
   </div>
@@ -458,9 +458,10 @@ function renderWorks(){works.innerHTML=areas.map(([t,l,k,f])=>{const i=pick(k,f)
  $('storyImg').src=perfilSrc||photos[pick('show',3)].src;observe()}
 
 /* ---------- assistente virtual (chatbot do projeto do Thiago) ----------
-   Cole aqui o endereço do chatbot quando ele estiver publicado. Enquanto estiver vazio, o botão fica escondido. */
+   Cole aqui o endereço do Rizemberg Atende quando ele estiver publicado. */
 const CHATBOT_URL='';
-if(CHATBOT_URL){$('botLink').href=CHATBOT_URL}else{$('botLink').remove()}
+/* enquanto o link não estiver definido, o botão leva ao WhatsApp para nunca ficar quebrado */
+$('botLink').href=CHATBOT_URL||'https://wa.me/5583999218643';
 
 /* ---------- contato via WhatsApp ---------- */
 $('form').addEventListener('submit',e=>{e.preventDefault();const msg=`Olá, Rizemberg! Sou ${$('fn').value.trim()}. Tenho interesse em: ${$('fi').value}.${$('fm').value.trim()?'\n'+$('fm').value.trim():''}`;
