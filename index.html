@@ -84,7 +84,7 @@ h2 em{color:var(--mute)}
 .cam{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform}
 .it{position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform,opacity}
 .it button{appearance:none;border:0;padding:0;background:none;display:block;cursor:pointer;color:var(--ink);text-align:left;font:inherit}
-.it img{display:block;width:100%;height:auto;border-radius:2px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.it img{display:block;width:100%;height:auto;max-height:62vh;object-fit:cover;border-radius:2px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
 .it small{display:block;font-size:13px;color:var(--mute);margin-top:8px;white-space:nowrap}
 .world-ui{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-rows:auto 1fr auto;padding:96px max(4vw,16px) 28px}
 .world-ui h2{margin:0;font-size:clamp(36px,5vw,72px)}
@@ -233,11 +233,11 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
     <h2 class="rv">O que ele <em>fotografa</em></h2>
     <ul class="works" id="works"></ul>
     <label class="drop rv" id="drop">
-      <strong>Coloque as fotos do Rizemberg aqui</strong>
+      <strong>Testar com outras fotos</strong>
       <span>Arraste ou clique para escolher. As fotos entram na abertura, no mundo 3D e nas listas na hora, para ver como fica. Nada sai do seu computador.</span>
       <input type="file" id="file" accept="image/*" multiple>
     </label>
-    <p class="note" style="margin-top:14px">As imagens atuais são ilustrações geradas por código, só para mostrar os efeitos.</p>
+    <p class="note" id="photoNote" style="margin-top:14px"></p>
   </div>
 </section>
 <div class="float" id="float"><img id="floatImg" alt=""></div>
@@ -342,8 +342,22 @@ const data=[
  {k:'cidade',t:'Cidade acesa',l:'João Pessoa à noite',c:'Paisagem'},
  {k:'serra',t:'Amanhecer no interior',l:'Serra da Borborema',c:'Paisagem'}
 ];
-let photos=[];
-function buildPhotos(){photos=data.map(d=>{const el=d.k==='andes'?andes():scenes[d.k]();return{...d,el,src:el.toDataURL('image/jpeg',.85),w:W,h:H}})}
+/* ---------- fotos do blog do Rizemberg (rizemberg.blogspot.com) ---------- */
+const BLOG=[{"k": "aereo", "t": "Fotografia aérea com drone", "l": "Abril de 2019", "c": "Aérea", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhYntm5fCapXwcqEq1ISfmQaolypLrbpZ26G5XnX4YhITF6gAVXSiV7S2DyJDRHi-LsrhOC1i4X4NXDO7r2H2LEfTGcIHnKyV7tT0XjNY80d_6D3SoIju3L1w8-9P8_lVVsTM1r63Ey-C0/{S}/DJI_0129t.jpg"}, {"k": "show", "t": "Show de Nando Reis", "l": "Ponto de Cem Réis, João Pessoa", "c": "Eventos", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjRfRg3avxTsbYOUe7-5jiciTGMY4S0Xcc815JTC0WKG8d-qNVIH8Gde4YsDPCp9MBL8TPBGVrCAhV6ACfNgSFYavvuQnDsLX7woujshPAIXiiDTpiVhFEm_iJ8milWMnkm9tWGQOHliw/{S}/1+nando+reis+Rizemberg204_resize.JPG"}, {"k": "15anos", "t": "Book de 15 anos", "l": "2019", "c": "15 anos", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhdKwpviqOTU8BUeS1UfwbxUv-BujJyEVYbHHskGzgsDFVY61IcbiSBO4i8x_Xhyphenhyphen4yToEBxZwfOQtCLZ8XWrh16mIj_pzyjdqFnlgoOGWd6nTP17PTkv19eeZ47uoGUMphEjUt0CNlkhYo/{S}/RFS_8533.JPG"}, {"k": "mercado", "t": "Saída fotográfica no Mercado Central", "l": "João Pessoa, 2017", "c": "Rua", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhG7mEJ6DM0yC6RHTdHo8jG_yu5CmGIXgKu0hSwUh1ypVsvQKiUhShSIRbc9qZBrwYlkWjcvXLWdY21ua3G8K-uFYl-rVhSwnpvjCt4DIOyUXYo97uhSlb3y5Pt9lCsFWZ7U851Rnwi9OM/{S}/RFS_41g.jpg"}, {"k": "15x3", "t": "Projeto 15x3 — Todas as idades para elas", "l": "Dia Internacional da Mulher, 2018", "c": "Retratos", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEibkM9VBo4Ix362BhZptW21uRTd6TcDut5fhJmj5L3QtcsJ5_OxofyanAApRTEUcH2oyXKuWzhze59OWaWy2UeKmbq6Ftnwq_c-RtNx4Ysus5kZNaBvPcbBTwgqszyIka_DplcxGl7p-hI/{S}/RFS_0781.JPG"}, {"k": "aereo", "t": "Areia vista do alto", "l": "Fotografia aérea, 2019", "c": "Aérea", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhIPC0Uc1rEqGOjta4ZlXwsS5rnvLpYLnDDcJB39RIWyWijAbx10D6R1qfJiSeBe9AnFlS3udTw1uX2V8olhpSAyL08UW0QRg2ILyDfvZjCTxcBynObuDV_6OObh9DilY1frcGEuRb0xYA/{S}/areia+foto+spark_01.JPG"}, {"k": "campanha", "t": "Fotos para candidato", "l": "Campanha política, 2018", "c": "Retratos", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjeW3KPzhl1GwPLhuOilCuKQopygTH_MNL4CdVY4YuKxZe_3xU7J6hZBCDzww2ab1PHsPnHQ-tKkBDymXnIOUU4DXPH7BNsOUgVSkOQH5fiMfnmlZWjuuIjhm1mxPHAuSkLxPKZ-9eDnF8/{S}/RFS_5640.jpg"}, {"k": "15anos", "t": "Book de 15 anos", "l": "2019", "c": "15 anos", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhvdF0ttm5arFCr6KiK89hyphenhyphenVM2XnCdlxama0tAxsOnRglyvepRGFwt6M_IV9iJdhW0O6rgYnbVVOfxGwY5f9KKoMqFI-n1u8BCfWsMzwnLhrC2j2hRg2_yoKkUHWjU5lC2WywUVF_Ghm_M/{S}/RFS_8458.JPG"}, {"k": "mercado", "t": "Mercado Central", "l": "João Pessoa, 2017", "c": "Rua", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiyJs3FTP_kBxu3CNDl551E6028xs9dIyGJYbYSeZPWRtMzk6w4IIC0kp9Nair7iBMp5pKi2b6DG__jFpSj1yUQX8-yyHC2GS-Z5XpneZBpqqg7odNL05PuZmllr5ld5RiDvzVIbzxC3NY/{S}/RFS_41h23.jpg"}, {"k": "15x3", "t": "Projeto 15x3", "l": "2018", "c": "Retratos", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjcMg_1W63JajDvxjN55u7emCYUvtac9SgMSp1wN1_8IC37Vr0U4FqcNOHx8_jBagJytFCr_HHvirbLGf11jeFvXL2iOQEPZXp5YuaP5dsLZ2bz4iEcSmK4byf7002q65S49iMhLQWGxJc/{S}/RFS_0788.JPG"}, {"k": "aereo", "t": "Areia vista do alto", "l": "Fotografia aérea, 2019", "c": "Aérea", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgREykII8gwzpsZJGtWD1bIFByvUPA5Bq63MJJeVb9H9dw7gYxCdaUSYnNLCXX9gEae2fhFnfQV2mS8Lw9qRivsTEWo2BTm8vgJtGoWCeAtZeFQVMQsfKogV0mzPomKzQxl2hjUxv43fOU/{S}/areia+foto+spark_07.JPG"}, {"k": "mercado", "t": "Mercado Central", "l": "João Pessoa, 2017", "c": "Rua", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjxLKnpJabhDmrcnS8P-_xPObwnXKlC_oCHh2Z8LMkHWMpbOSQi6dE7qhh0phPDNbhyphenhyphenBnz8RJ-3XVnkWDdCVBH6-RO6v-0LVqt9P2WeQcvDigMwk9hGI9CfEOZ27BU1n4cVtuTUMsERbns/{S}/RFS_41n36.jpg"}, {"k": "15anos", "t": "Book de 15 anos", "l": "2019", "c": "15 anos", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgItooJvGh8bkriOxwSW5IDKsRwon39usWoikKibjR0wt0So9kHhd_d5nrAV-y8TwQWq595rT6gSkotaBNfdHytftZVThTIo-lt150hnwsdnDxd_GkE_o3fkEfn4NsEkXR6Xbo78s4v3hU/{S}/RFS_8491.JPG"}, {"k": "15x3", "t": "Projeto 15x3", "l": "2018", "c": "Retratos", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEheA6_1KfIhVdlpryuEeefW5IHvIj8H3vlZbXjPWMtB8srHO31iWOHuaoh-MLpvTMKXEZrelhavKXIDhZHgvsnQiPTeuuUaXDEX4ivExl4suedbyJYxYshetQ0U0GueokamnW5Q_b7cKFY/{S}/RFS_0805.JPG"}, {"k": "mercado", "t": "Mercado Central", "l": "João Pessoa, 2017", "c": "Rua", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj-8oTKX3FP8LNh0SCXwE-YfK_KKCVkJDxgaV-zWkirVnWfBenbtLmRwK2gRas6wURDlleRinrIanPS0jKqDEwCUwMXkeNdutJczXuwdZwaEHo-fJAkO9kGhhWJGxLjOS4usPZdroYQmno/{S}/RFS_41p6.jpg"}, {"k": "aereo", "t": "Areia vista do alto", "l": "Fotografia aérea, 2019", "c": "Aérea", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhV_3E8iNFSrdFQPGdyrgndEb5nL3XlbwxMOz5WnaMVEW7eh1cl1Kbh07pj6pMY-hPWUAHGjPY9uW-w0ZwuB6gd5jAVWJRIyd1fKL9k-RFWPDsZIT9g9DRIT-wnddLO1r-3F4grBF2i3g0/{S}/areia+foto+spark_12.JPG"}, {"k": "15anos", "t": "Book de 15 anos", "l": "2019", "c": "15 anos", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjGFeDzVKjogEZjKtgIiZjDSrv4DNncktKmWsLOJbifATm8FwoGWQn3Wbw5wgzjWvZt3xoSSawHuygpHk07GIdWURcwxTcAeSp7s2BoZ2TTiuOih81D9okIlTZkSfI_tPsbHdh3Eg-LwBA/{S}/RFS_8610.JPG"}, {"k": "mercado", "t": "Mercado Central", "l": "João Pessoa, 2017", "c": "Rua", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh7UEBmTF9elk5f1falUGLYpzxfCRi-QPjOIN13uQLSZrAm8cJLamAWK8djLxPf6zGUb_f-kO7_46lgHuA5Y_roZKIWpNIuI3Cmljl_ELrgNvchfKyUvW20SJ9UwoXgZv49h1YkvljJ7cc/{S}/RFS_425.jpg"}, {"k": "15x3", "t": "Projeto 15x3", "l": "2018", "c": "Retratos", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhs8oPCddgLjCsnyEIl0uwWOEjbmemHBVcY98eT3avEkTl7u07xq5Mof2bmvy1boCS7R7J7HKWGNtp60M36Ww74VwOnc-l6QeNYKOZ6hQ_jX6wRHrGYJ-CrVD7Ng8ZSCbvVCgX2YrVP788/{S}/RFS_0806.JPG"}, {"k": "noivas", "t": "Noivas", "l": "Casamentos", "c": "Eventos", "u": "https://2.bp.blogspot.com/_jztg7p1f-t8/S_qp_lgXDxI/AAAAAAAAAlQ/c3mwWuE4Dyg/{S}/noivas+especiais+fotos+Rizemberg21.JPG"}, {"k": "mercado", "t": "Mercado Central", "l": "João Pessoa, 2017", "c": "Rua", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEifr_f7-9DW_1Z4lJuk0zWSm0M2g97NOSd0kgKjX_FbGZsvtfUyVogp3kCN6Wmhl0TL5Ki8Ya9dx6eX6_24a6KR6TM1hqJZLNVHt2VZbh9C5CrSwzsg9PBfNRdsXdq2VRfzcmwFg2_An5Y/{S}/RFS_41296.jpg"}, {"k": "15anos", "t": "Book de 15 anos", "l": "2019", "c": "15 anos", "u": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhuEE66yEf4BF_9DDr4I3253NCNmMKU49ll4TMhyRUQBKauMlBXZp5X2gK1hO2o6cNapsGuFOqPOMpneP8qg1oyqiwAK42KWKezdiTI-4cRQ3Q0eIoHeDSdy8MCT8nFaJYEWY61gWzJpa0/{S}/RFS_8632.JPG"}];
+const PERFIL='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj09FgmZ5CJfb-Dzx3eaSpcEnJpjvMWOsRSXdlSiwh5u_rAGzUl-gmfuO7PAI5n4DhFhv2hxMtX_8IG3935LcotEEiW9aDffs_VqnZZmfpk2YhPSW9ejGOiEoSCGyE40w/{S}/DSC_1262.JPG';
+const SZ='s1600';
+let photos=[],heroIdx=[0],hpos=0,usingBlog=false,perfilSrc='';
+function loadImg(url){return new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+ const a=new Image();a.crossOrigin='anonymous';a.onload=()=>fin({im:a,cors:true});
+ a.onerror=()=>{const b=new Image();b.onload=()=>fin({im:b,cors:false});b.onerror=()=>fin(null);b.src=url};
+ a.src=url;setTimeout(()=>fin(null),12000)})}
+function genPhotos(){return data.map(d=>{const el=d.k==='andes'?andes():scenes[d.k]();return{...d,el,src:el.toDataURL('image/jpeg',.85),w:W,h:H,cors:true}})}
+async function buildPhotos(onProg){let n=0;const tot=BLOG.length+1;
+ const res=await Promise.all(BLOG.map(b=>loadImg(b.u.replace('{S}',SZ)).then(r=>{onProg(++n/tot);return r&&{...b,el:r.im,src:r.im.src,w:r.im.naturalWidth,h:r.im.naturalHeight,cors:r.cors}})));
+ const pf=await loadImg(PERFIL.replace('{S}','s1200'));onProg(1);
+ const got=res.filter(Boolean);
+ if(got.length>=3){photos=got;usingBlog=true;perfilSrc=pf?pf.im.src:''}else{photos=genPhotos();usingBlog=false}
+ heroIdx=photos.map((p,i)=>p.w>=p.h*1.15?i:-1).filter(i=>i>=0);if(heroIdx.length<2)heroIdx=photos.map((p,i)=>i)}
 
 /* ---------- WebGL da abertura ---------- */
 const can=$('gl'),gl=can.getContext('webgl',{antialias:false}),fb=$('fb');
@@ -375,15 +389,16 @@ hero.addEventListener('pointerleave',()=>mouse.ts=.2);
 function resize(){const d=Math.min(devicePixelRatio,2);can.width=can.clientWidth*d;can.height=can.clientHeight*d;if(ok)gl.viewport(0,0,can.width,can.height)}
 const roH=new ResizeObserver(resize);roH.observe(can);
 function setCap(el,p){el.innerHTML='';const b=document.createElement('b');b.textContent=p.t;el.append(b,document.createTextNode(p.l))}
+function step(d){if(anim)return;hpos=(hpos+d+heroIdx.length)%heroIdx.length;go(heroIdx[hpos])}
 function go(i){i=(i+photos.length)%photos.length;if(i===cur||anim)return;nxt=i;setCap($('cap'),photos[i]);if(!ok||reduce){cur=nxt=i;fb.src=photos[i].src;return}const t0=performance.now();anim=t=>{const p=Math.min(1,(t-t0)/1700);prog=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;if(p>=1){cur=nxt;prog=0;anim=null}}}
-$('next').onclick=()=>{go(cur+1);restart()};$('prev').onclick=()=>{go(cur-1);restart()};
-can.addEventListener('click',()=>{go(cur+1);restart()});
-let timer;function restart(){clearInterval(timer);timer=setInterval(()=>go(cur+1),7000)}
+$('next').onclick=()=>{step(1);restart()};$('prev').onclick=()=>{step(-1);restart()};
+can.addEventListener('click',()=>{step(1);restart()});
+let timer;function restart(){clearInterval(timer);timer=setInterval(()=>step(1),7000)}
 
 /* ---------- mundo 3D ---------- */
 const stage=$('stage'),cam=$('cam'),world=$('mundo');
 const GAP=520;let items=[],filter='Todos',depth=0;
-const cats=['Todos',...new Set(data.map(d=>d.c))];
+
 function buildWorld(){const r=rng(13),list=photos.filter(p=>filter==='Todos'||p.c===filter);const n=Math.max(14,list.length);
  const narrow=innerWidth<700;items=[];cam.innerHTML='';
  for(let i=0;i<n;i++){const p=list[i%list.length],ang=i*2.39996+r()*.4,rad=(narrow?120:340)+r()*(narrow?160:420);
@@ -397,8 +412,8 @@ stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,px:pan.tx
 addEventListener('pointerup',()=>drag=null);
 stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();tilt.x=((e.clientY-r.top)/r.height-.5);tilt.y=((e.clientX-r.left)/r.width-.5);
  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;pan.tx=Math.max(-700,Math.min(700,drag.px+dx*1.4));if(e.pointerType==='mouse')pan.ty=Math.max(-400,Math.min(400,drag.py+dy*1.4))}});
-$('filters').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c==='Todos'}">${esc(c)}</button>`).join('');
-$('filters').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.textContent;$('filters').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));buildWorld()});
+function renderFilters(){const cats=['Todos',...new Set(photos.map(d=>d.c))];$('filters').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c==='Todos'}">${esc(c)}</button>`).join('');
+$('filters').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.textContent;$('filters').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));buildWorld()})}
 function worldFrame(){const r=world.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
  const p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));$('wbar').style.width=(p*100)+'%';
  const camZ=p*(depth-200);pan.x+=(pan.tx-pan.x)*.08;pan.y+=(pan.ty-pan.y)*.08;
@@ -415,16 +430,17 @@ addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key
 
 /* ---------- trabalhos ---------- */
 const areas=[
- ['Publicidade','Campanhas e produtos para agências e marcas',2],
- ['Fotojornalismo','Da redação do O Norte e do Jornal da Paraíba à cobertura internacional',3],
- ['Fotografia aérea','Imagens com drone',1],
- ['Books de 15 anos','Estúdio ou locações ao ar livre',2],
- ['Casamentos e eventos','O dia inteiro contado em imagens',4],
- ['Campanhas políticas','Fotos profissionais para candidatos e redes sociais',5]];
+ ['Publicidade','Campanhas e produtos para agências e marcas','15x3',2],
+ ['Fotojornalismo','Da redação do O Norte e do Jornal da Paraíba à cobertura internacional','show',3],
+ ['Fotografia aérea','Imagens com drone','aereo',1],
+ ['Books de 15 anos','Estúdio ou locações ao ar livre','15anos',2],
+ ['Casamentos e eventos','O dia inteiro contado em imagens','noivas',4],
+ ['Campanhas políticas','Fotos profissionais para candidatos e redes sociais','campanha',5]];
+const pick=(k,f)=>{const i=photos.findIndex(p=>p.k===k);return i>=0?i:f%photos.length};
 const works=$('works'),flt=$('float'),fImg=$('floatImg');
-function renderWorks(){works.innerHTML=areas.map(([t,l,i],n)=>`<li class="rv"><a href="#contato" data-i="${i}"><img class="th" src="${photos[i%photos.length].src}" alt=""><span class="t">${esc(t)}</span><span class="l">${esc(l)}</span></a></li>`).join('');
+function renderWorks(){works.innerHTML=areas.map(([t,l,k,f])=>{const i=pick(k,f);return`<li class="rv"><a href="#contato" data-i="${i}"><img class="th" src="${esc(photos[i].src)}" alt=""><span class="t">${esc(t)}</span><span class="l">${esc(l)}</span></a></li>`}).join('');
  works.querySelectorAll('a').forEach(a=>{const i=+a.dataset.i%photos.length;a.onmouseenter=()=>{fImg.src=photos[i].src;flt.classList.add('on')};a.onmouseleave=()=>flt.classList.remove('on')});
- $('storyImg').src=photos[3%photos.length].src;observe()}
+ $('storyImg').src=perfilSrc||photos[pick('show',3)].src;observe()}
 
 /* ---------- trajetória, prêmios, cursos ---------- */
 $('tl').innerHTML=[
@@ -486,21 +502,24 @@ function frame(t){requestAnimationFrame(frame);if(anim)anim(t);
  gl.uniform1f(U.prog,prog);gl.uniform1f(U.time,reduce?0:t/1000);gl.uniform1f(U.str,reduce?0:mouse.s);gl.uniform2f(U.mouse,mouse.x,mouse.y);gl.uniform2f(U.res,can.width,can.height);
  gl.uniform2f(U.ir0,photos[cur].w,photos[cur].h);gl.uniform2f(U.ir1,photos[nxt].w,photos[nxt].h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 
-function applyPhotos(){cur=nxt=0;prog=0;anim=null;if(ok)tex=photos.map(p=>upload(p.el));else fb.src=photos[0].src;setCap($('cap'),photos[0]);renderWorks();buildWorld()}
+function applyPhotos(){hpos=0;cur=nxt=heroIdx[0]||0;prog=0;anim=null;
+ if(ok&&photos.some(p=>!p.cors)){ok=false;can.style.display='none';fb.style.display='block'}
+ if(ok){try{tex=photos.map(p=>upload(p.el))}catch(e){ok=false;can.style.display='none';fb.style.display='block'}}
+ if(!ok)fb.src=photos[cur].src;
+ $('photoNote').textContent=usingBlog?'Fotos: blog do Rizemberg (rizemberg.blogspot.com).':'As fotos do blog não carregaram nesta visualização, então aparecem ilustrações no lugar. No site publicado, elas aparecem normalmente.';setCap($('cap'),photos[cur]);renderWorks();buildWorld()}
 
 /* ---------- fotos próprias ---------- */
 const drop=$('drop'),file=$('file');
 function load(files){const list=[...files].filter(f=>f.type.startsWith('image/'));if(!list.length)return;
- Promise.all(list.map((f,i)=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>res({src:u,el:im,w:im.naturalWidth,h:im.naturalHeight,t:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' '),l:'Foto de Rizemberg Felipe',c:'Fotos'});im.onerror=()=>res(null);im.src=u}))).then(arr=>{
-  arr=arr.filter(Boolean);if(!arr.length)return;photos=arr;filter='Todos';$('filters').style.display='none';applyPhotos();drop.querySelector('strong').textContent=`${arr.length} foto(s) carregada(s)`})}
+ Promise.all(list.map((f,i)=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>res({src:u,el:im,w:im.naturalWidth,h:im.naturalHeight,t:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' '),l:'Foto de Rizemberg Felipe',c:'Fotos',cors:true});im.onerror=()=>res(null);im.src=u}))).then(arr=>{
+  arr=arr.filter(Boolean);if(!arr.length)return;photos=arr;usingBlog=true;heroIdx=photos.map((p,i)=>i);filter='Todos';$('filters').style.display='none';applyPhotos();drop.querySelector('strong').textContent=`${arr.length} foto(s) carregada(s)`})}
 file.onchange=()=>load(file.files);
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>load(e.dataTransfer.files));
 
 /* ---------- início ---------- */
-let pc=0;const pt=setInterval(()=>{pc=Math.min(pc+7,photos.length?100:90);$('pct').textContent=`Carregando ${pc}%`;if(pc>=100){clearInterval(pt);gate.classList.add('ready');$('enterSnd').focus()}},60);
-setTimeout(()=>{buildPhotos();applyPhotos();requestAnimationFrame(frame)},80);
+buildPhotos(f=>$('pct').textContent=`Carregando ${Math.round(f*100)}%`).then(()=>{renderFilters();applyPhotos();requestAnimationFrame(frame);gate.classList.add('ready');$('enterSnd').focus()});
 function enter(snd){if(snd)startSound();gate.classList.add('out');document.body.classList.remove('locked');document.body.classList.add('entered');restart();setTimeout(()=>gate.remove(),1400)}
 $('enter').onclick=()=>enter(false);$('enterSnd').onclick=()=>enter(true);
 }
