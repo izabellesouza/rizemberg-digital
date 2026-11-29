@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rafael Moura — Fotografia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: silencioso, cinematográfico, elegante — a foto fala primeiro
+   IDEA: uma sala escura de projeção / folha de contato revelada sob a luz
+   PICTURE: foto em tela cheia renderizada em WebGL, que ondula com o mouse e se dissolve na próxima
+   COLOUR and TYPE: preto carvão, branco papel, um laranja de luz de segurança do laboratório; Instrument Serif + Manrope
+   LAYOUT: hero em tela cheia, lista de trabalhos com prévia flutuante, galeria lateral, sobre, contato */
+:root{color-scheme:dark;--bg:#0c0b0a;--ink:#edeae3;--mute:#8d8981;--line:#2a2724;--acc:#ff5b2e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px max(4vw,16px);mix-blend-mode:difference;color:#fff}
+header .logo{white-space:nowrap;font-family:"Instrument Serif",serif;font-size:24px;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px}
+nav a{text-decoration:none;font-size:14px;padding:10px 0;position:relative}
+nav a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+nav a:hover::after{transform:scaleX(1);transform-origin:left}
+
+/* HERO */
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#000}
+.hero canvas,.hero .fallback{position:absolute;inset:0;width:100%;height:100%}
+.hero .fallback{object-fit:cover;display:none}
+.hero-in{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;padding:96px max(4vw,16px) 28px;pointer-events:none;color:#fff}
+.hero h1{align-self:center;margin:0;font-size:clamp(64px,15vw,240px);line-height:.88;letter-spacing:-.02em;text-shadow:0 2px 40px rgba(0,0,0,.25)}
+.hero h1 span{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
+.hero h1 span i{display:block;font-style:normal;transform:translateY(105%);animation:up 1.4s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 span:nth-child(2) i{font-style:italic;animation-delay:.12s;padding-left:.6em}
+@keyframes up{to{transform:none}}
+.hero-foot{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.cap{font-size:14px;max-width:34ch}
+.cap b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:28px;line-height:1.1}
+.ctrl{display:flex;gap:8px;pointer-events:auto}
+.btn{appearance:none;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.15);backdrop-filter:blur(6px);color:#fff;border-radius:999px;min-width:44px;height:44px;padding:0 18px;font:500 14px Manrope,sans-serif;cursor:pointer;transition:background .3s,color .3s}
+.btn:hover{background:#fff;color:#000}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.hint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);font-size:12px;color:rgba(255,255,255,.7);pointer-events:none}
+
+.band{padding:clamp(64px,9vw,140px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(40px,6vw,88px);line-height:1;margin:0 0 40px;text-wrap:balance}
+h2 em{color:var(--mute)}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* TRABALHOS */
+.works{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.works li{border-bottom:1px solid var(--line)}
+.works a{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:24px;align-items:baseline;padding:26px 0;text-decoration:none;transition:padding .6s cubic-bezier(.2,.8,.2,1),color .4s}
+.works .t{font-family:"Instrument Serif",serif;font-size:clamp(30px,4.6vw,64px);line-height:1}
+.works .l,.works .y{color:var(--mute);font-size:14px;white-space:nowrap}
+.works:hover a{color:var(--mute)}
+.works a:hover{color:var(--ink);padding-left:24px}
+.works .th{display:none}
+.float{position:fixed;left:0;top:0;width:min(34vw,420px);aspect-ratio:4/5;pointer-events:none;z-index:15;opacity:0;transition:opacity .4s;overflow:hidden;border-radius:4px}
+.float img{width:100%;height:100%;object-fit:cover;transform:scale(1.25);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.float.on{opacity:1}.float.on img{transform:scale(1)}
+
+/* GALERIA */
+.gal-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.gal-head .ctrl .btn{border-color:var(--line);color:var(--ink);background:transparent}
+.gal-head .ctrl .btn:hover{background:var(--ink);color:var(--bg)}
+.gal{--pl:calc(max(4vw,16px) + max(0px,(100vw - 2*max(4vw,16px) - 1320px)/2));display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--pl);padding:8px max(4vw,16px) 28px var(--pl);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.gal figure{flex:none;margin:0;scroll-snap-align:start;width:clamp(240px,30vw,420px)}
+.gal figure:nth-child(3n+2){width:clamp(280px,42vw,620px)}
+.gal .ph{overflow:hidden;border-radius:3px;aspect-ratio:4/5;background:#1a1816}
+.gal figure:nth-child(3n+2) .ph{aspect-ratio:3/2}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter 1s}
+.gal figure:hover img{transform:scale(1.06)}
+.gal figcaption{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mute);padding-top:10px}
+
+/* UPLOAD */
+.drop{display:grid;place-items:center;text-align:center;gap:10px;border:1px dashed #4a4540;border-radius:6px;padding:40px 20px;cursor:pointer;transition:border-color .3s,background .3s}
+.drop:hover,.drop.over{border-color:var(--acc);background:rgba(255,91,46,.05)}
+.drop strong{font-family:"Instrument Serif",serif;font-weight:400;font-size:30px}
+.drop span{color:var(--mute);font-size:14px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+
+/* SOBRE */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
+.about .ph{aspect-ratio:4/5;overflow:hidden;border-radius:3px}
+.about img{width:100%;height:120%;object-fit:cover;will-change:transform}
+.about p{font-size:17px;max-width:60ch;color:#cfcbc3}
+.about p.big{font-family:"Instrument Serif",serif;font-size:clamp(26px,2.8vw,38px);line-height:1.2;color:var(--ink)}
+
+/* CONTATO */
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px)}
+.contact .mail{font-family:"Instrument Serif",serif;font-size:clamp(28px,3.6vw,52px);text-decoration:none;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.contact .mail:hover{color:var(--acc)}
+form{display:grid;gap:18px}
+label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+input,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);padding:12px 0;min-height:44px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--ink);outline:none}
+form .btn{justify-self:start;border-color:var(--ink);color:var(--ink);background:transparent}
+form .btn:hover{background:var(--ink);color:var(--bg)}
+.ok{color:var(--acc);font-size:14px;min-height:1.6em;margin:0}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:28px max(4vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+
+/* CURSOR */
+.cur{position:fixed;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:50;transition:width .35s,height .35s,margin .35s;display:none}
+.cur.big{width:64px;height:64px;margin:-32px 0 0 -32px}
+@media (hover:hover) and (pointer:fine){.cur{display:block}body,a,button,.drop{cursor:none}}
+@media (hover:none){.works .th{display:block;width:64px;height:64px;border-radius:3px;object-fit:cover;grid-row:span 2}.works a{grid-template-columns:auto minmax(0,1fr) auto;align-items:center}.works .l{grid-column:2;grid-row:2}.works .y{grid-row:1/3;grid-column:3}.float{display:none}}
+@media(max-width:760px){.about,.contact{grid-template-columns:minmax(0,1fr)}.hero h1 span:nth-child(2) i{padding-left:.2em}nav{gap:4px 14px}nav a{font-size:13px}}
+@media(max-width:600px){header{flex-direction:column;align-items:flex-start;gap:0;padding-top:14px}nav a{padding:6px 0}.hero h1{font-size:23vw}.works .l{display:none}.hint{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero h1 span i{transform:none}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="cur" id="cur"></div>
+<header>
+  <a class="logo" href="#top">Rafael Moura</a>
+  <nav><a href="#trabalhos">Trabalhos</a><a href="#galeria">Galeria</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></nav>
+</header>
+
+<section class="hero" id="top">
+  <canvas id="gl"></canvas>
+  <img class="fallback" id="fb" alt="">
+  <div class="hero-in">
+    <h1 class="serif"><span><i>Rafael</i></span><span><i>Moura</i></span></h1>
+    <div class="hero-foot">
+      <p class="cap" id="cap"><b>Serra ao amanhecer</b>Mantiqueira, MG</p>
+      <div class="ctrl"><button class="btn" id="prev" aria-label="Foto anterior">←</button><button class="btn" id="next" aria-label="Próxima foto">→</button></div>
+    </div>
+  </div>
+  <div class="hint">Mova o mouse sobre a foto · clique para trocar</div>
+</section>
+
+<section class="band" id="trabalhos">
+  <div class="wrap">
+    <h2 class="rv">Trabalhos <em>selecionados</em></h2>
+    <ul class="works" id="works"></ul>
+  </div>
+</section>
+<div class="float" id="float"><img id="floatImg" alt=""></div>
+
+<section id="galeria" style="padding-bottom:clamp(64px,9vw,140px)">
+  <div class="band" style="padding-bottom:32px"><div class="wrap gal-head">
+    <h2 class="rv" style="margin:0">Galeria</h2>
+    <div class="ctrl"><button class="btn" id="gp" aria-label="Voltar galeria">←</button><button class="btn" id="gn" aria-label="Avançar galeria">→</button></div>
+  </div></div>
+  <div class="gal" id="gal" tabindex="0" aria-label="Galeria de fotos"></div>
+  <div style="padding:40px max(4vw,16px) 0"><div class="wrap">
+    <label class="drop rv" id="drop">
+      <strong>Teste com as fotos do fotógrafo</strong>
+      <span>Arraste aqui ou clique para escolher imagens — elas entram no efeito 3D, na lista e na galeria. Nada sai do seu computador.</span>
+      <input type="file" id="file" accept="image/*" multiple>
+    </label></div>
+  </div>
+</section>
+
+<section class="band" id="sobre" style="border-top:1px solid var(--line)">
+  <div class="wrap about">
+    <div class="ph rv"><img id="aboutImg" alt="Paisagem com neblina"></div>
+    <div class="rv">
+      <h2>Sobre</h2>
+      <p class="big">Fotografo a luz que dura poucos minutos — o começo do dia, a neblina que some, a cidade que acende.</p>
+      <p>Trabalho com paisagem, ensaios ao ar livre e projetos editoriais, sempre com luz natural. Cada série nasce de muitas voltas ao mesmo lugar, esperando o momento em que ele se mostra de um jeito diferente.</p>
+      <p style="font-size:13px;color:var(--mute)">Nome, textos e imagens são de exemplo, para trocar pelos do fotógrafo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="contato" style="border-top:1px solid var(--line)">
+  <div class="wrap contact">
+    <div class="rv">
+      <h2>Vamos <em>conversar</em></h2>
+      <a class="mail" href="mailto:contato@rafaelmoura.com.br">contato@rafaelmoura.com.br</a>
+      <p style="color:var(--mute)">Ensaios, projetos e parcerias · São Paulo, SP</p>
+    </div>
+    <form id="form" class="rv">
+      <label>Nome<input id="fn" name="nome" required autocomplete="name"></label>
+      <label>E-mail<input id="fe" name="email" type="email" required autocomplete="email"></label>
+      <label>Mensagem<textarea id="fm" name="msg" rows="4" required></textarea></label>
+      <button class="btn" type="submit">Enviar mensagem</button>
+      <p class="ok" id="ok" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<footer><span>© 2026 Rafael Moura Fotografia</span><span>Projeto de extensão · protótipo</span></footer>
+
+<script>
+{
+/* ---------- fotos de exemplo geradas no navegador ---------- */
+const W=1600,H=1000;
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const mixc=(a,b,t)=>{const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
+function cv(){const c=document.createElement('canvas');c.width=W;c.height=H;return[c,c.getContext('2d')]}
+function grad(g,y0,y1,stops){const l=g.createLinearGradient(0,y0,0,y1);stops.forEach(([o,c])=>l.addColorStop(o,c));return l}
+function ridge(g,base,amp,col,r,rough){g.fillStyle=col;g.beginPath();g.moveTo(0,H);const ph=[r()*9,r()*9,r()*9,r()*9],f=1+r();for(let x=0;x<=W;x+=4){const t=x/W;g.lineTo(x,base-amp*(Math.sin(t*3*f+ph[0])*.5+Math.sin(t*7*f+ph[1])*.25+rough*(Math.sin(t*19+ph[2])*.12+Math.sin(t*47+ph[3])*.05)))}g.lineTo(W,H);g.fill()}
+function glow(g,x,y,r,c){const R=g.createRadialGradient(x,y,0,x,y,r);R.addColorStop(0,c);R.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=R;g.fillRect(0,0,W,H)}
+const scenes=[
+ ()=>{const[c,g]=cv(),r=rng(7);g.fillStyle=grad(g,0,H*.7,[[0,'#1d2948'],[.55,'#d9825e'],[1,'#f6d29c']]);g.fillRect(0,0,W,H);glow(g,W*.62,H*.52,520,'rgba(255,226,170,.9)');
+  for(let i=0;i<6;i++){const t=i/5;ridge(g,H*(.5+t*.38),160-t*40,mixc('#d99a86','#120d12',Math.pow(t,.7)),r,1)}return c},
+ ()=>{const[c,g]=cv(),r=rng(31),hz=H*.56;g.fillStyle=grad(g,0,hz,[[0,'#0e1a33'],[.6,'#5c5d8c'],[1,'#f2a58a']]);g.fillRect(0,0,W,hz);glow(g,W*.45,hz,380,'rgba(255,200,160,.85)');
+  g.fillStyle=grad(g,hz,H,[[0,'#3a3b62'],[1,'#07090f']]);g.fillRect(0,hz,W,H-hz);
+  for(let i=0;i<900;i++){const y=hz+Math.pow(r(),1.6)*(H-hz),sp=40+(y-hz)*.9,x=W*.45+(r()-.5)*sp*2;g.fillStyle=`rgba(255,${190+r()*50|0},150,${(.5*(1-(y-hz)/(H-hz)))*r()})`;g.fillRect(x,y,8+r()*60,1+r()*2)}return c},
+ ()=>{const[c,g]=cv(),r=rng(99);g.fillStyle=grad(g,0,H,[[0,'#b9c3bf'],[1,'#e4e7e3']]);g.fillRect(0,0,W,H);
+  for(let L=0;L<5;L++){const t=L/4,col=mixc('#a4b0ab','#0f1714',t),base=H*(.45+t*.15),s=.5+t*.9;g.fillStyle=col;
+   for(let x=-40;x<W+40;x+=(22+r()*40)*s){const h=(120+r()*220)*s,w=h*.32,y=base+r()*60*s;g.beginPath();for(let k=0;k<6;k++){const yy=y-h+k*h/6,ww=w*(k+1)/6;g.moveTo(x,yy);g.lineTo(x-ww,yy+h/4);g.lineTo(x+ww,yy+h/4)}g.fill()}g.fillRect(0,base+40*s,W,H);
+   g.fillStyle=grad(g,base-80,base+180,[[0,'rgba(220,226,222,0)'],[1,'rgba(220,226,222,.55)']]);g.fillRect(0,0,W,H)}return c},
+ ()=>{const[c,g]=cv(),r=rng(3);g.fillStyle=grad(g,0,H*.6,[[0,'#2c3a5a'],[.5,'#c9775c'],[1,'#f3c79a']]);g.fillRect(0,0,W,H);glow(g,W*.2,H*.45,300,'rgba(255,235,200,.8)');
+  for(let i=0;i<5;i++){const t=i/4,b=H*(.52+t*.12);ridge(g,b,90+t*60,mixc('#d98f62','#5a2a1c',t),r,0);g.save();g.globalCompositeOperation='multiply';g.fillStyle=grad(g,b-140,b+120,[[0,'rgba(255,255,255,1)'],[1,'rgba(60,20,30,.6)']]);ridge(g,b+10,90+t*60,g.fillStyle,r,0);g.restore()}return c},
+ ()=>{const[c,g]=cv(),r=rng(55);g.fillStyle=grad(g,0,H,[[0,'#04050b'],[1,'#231a36']]);g.fillRect(0,0,W,H);glow(g,W*.5,H*.95,700,'rgba(255,120,70,.35)');
+  for(let x=0;x<W;){const w=60+r()*120,h=H*(.25+r()*.55);g.fillStyle=mixc('#0a0a12','#15121f',r());g.fillRect(x,H-h,w,h);for(let wy=H-h+14;wy<H;wy+=18)for(let wx=x+8;wx<x+w-8;wx+=14)if(r()>.62){g.fillStyle=`rgba(255,${180+r()*60|0},${100+r()*60|0},${.4+r()*.6})`;g.fillRect(wx,wy,6,9)}x+=w+2}
+  g.globalCompositeOperation='screen';for(let i=0;i<46;i++){const hue=[[255,140,80],[255,210,140],[120,170,255],[255,90,120]][i%4];glow(g,r()*W,H*.55+r()*H*.45,20+r()*90,`rgba(${hue},${.25+r()*.4})`)}g.globalCompositeOperation='source-over';return c}
+];
+const meta=[['Serra ao amanhecer','Mantiqueira, MG','2026'],['Maré baixa','Ilhabela, SP','2025'],['Floresta em neblina','Campos do Jordão, SP','2025'],['Dunas','Lençóis Maranhenses, MA','2024'],['Cidade acesa','São Paulo, SP','2026']];
+let photos=scenes.map((f,i)=>{const c=f();return{src:c.toDataURL('image/jpeg',.86),el:c,w:W,h:H,t:meta[i][0],l:meta[i][1],y:meta[i][2]}});
+
+/* ---------- WebGL: distorção com o mouse + transição líquida ---------- */
+const can=document.getElementById('gl'),gl=can.getContext('webgl',{antialias:false});
+const fb=document.getElementById('fb');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0,nxt=0,prog=0,anim=null,tex=[],U={};
+const VS='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+const FS=`precision highp float;varying vec2 v;uniform sampler2D t0,t1;uniform float prog,time,str;uniform vec2 mouse,res,ir0,ir1;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+vec2 cov(vec2 uv,vec2 ir){float rs=res.x/res.y,ri=ir.x/ir.y;vec2 s=rs>ri?vec2(1.,ri/rs):vec2(rs/ri,1.);return(uv-.5)*s*.94+.5;}
+vec3 smp(sampler2D t,vec2 uv,vec2 ir,float sp,vec2 dir){vec2 a=cov(uv,ir);return vec3(texture2D(t,a+dir*sp).r,texture2D(t,a).g,texture2D(t,a-dir*sp).b);}
+void main(){vec2 uv=v;float asp=res.x/res.y;vec2 q=(uv-mouse)*vec2(asp,1.);float d=length(q);
+float w=smoothstep(.42,0.,d)*str;vec2 dir=normalize(q+1e-4);float rip=sin(d*38.-time*3.5);
+vec2 off=dir*w*.035*rip+vec2(n(uv*3.+time*.15)-.5,n(uv*3.-time*.15+7.)-.5)*.008;
+float k=n(uv*3.5+2.)*.65+n(uv*11.)*.35;float m=smoothstep(k,k+.18,prog*1.18);float mid=m*(1.-m)*4.;
+vec2 o2=vec2((k-.5)*.08,.12*(k-.5))*mid;float sp=w*.012+mid*.01;
+vec3 a=smp(t0,uv+off+o2,ir0,sp,dir),b=smp(t1,uv+off-o2,ir1,sp,dir);vec3 c=mix(a,b,m);
+c+=vec3(1.,.36,.18)*smoothstep(.0,.06,abs(m-.5)<.08?.06-abs(m-.5)*.7:0.)*mid*.5;
+c*=1.-.55*pow(length(v-.5)*1.25,2.2);c+=(h(uv*res+fract(time)*100.)-.5)*.07;gl_FragColor=vec4(c,1.);}`;
+function mk(src,t){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);return s}
+function upload(img){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+ [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t}
+let ok=!!gl;
+if(ok){try{const pr=gl.createProgram();gl.attachShader(pr,mk(VS,gl.VERTEX_SHADER));gl.attachShader(pr,mk(FS,gl.FRAGMENT_SHADER));gl.linkProgram(pr);gl.useProgram(pr);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const pl=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
+ ['t0','t1','prog','time','str','mouse','res','ir0','ir1'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));gl.uniform1i(U.t0,0);gl.uniform1i(U.t1,1);
+ tex=photos.map(p=>upload(p.el))}catch(e){ok=false;console.log(e)}}
+if(!ok){can.style.display='none';fb.style.display='block';fb.src=photos[0].src}
+
+const mouse={x:.5,y:.5,tx:.5,ty:.5,s:0,ts:.35};
+const hero=document.querySelector('.hero');
+hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();const nx=(e.clientX-r.left)/r.width,ny=1-(e.clientY-r.top)/r.height;mouse.ts=Math.min(1.6,.5+Math.hypot(nx-mouse.tx,ny-mouse.ty)*40);mouse.tx=nx;mouse.ty=ny});
+hero.addEventListener('pointerleave',()=>mouse.ts=.2);
+function resize(){const d=Math.min(devicePixelRatio,2);can.width=can.clientWidth*d;can.height=can.clientHeight*d;if(ok)gl.viewport(0,0,can.width,can.height)}
+const roH=new ResizeObserver(resize);roH.observe(can);
+const cap=document.getElementById('cap');
+function setCap(i){cap.innerHTML='';const b=document.createElement('b');b.textContent=photos[i].t;cap.append(b,document.createTextNode(photos[i].l))}
+function go(i){i=(i+photos.length)%photos.length;if(i===cur||anim)return;nxt=i;setCap(i);if(!ok||reduce){cur=i;fb.src=photos[i].src;return}const t0=performance.now();anim=t=>{const p=Math.min(1,(t-t0)/1700);prog=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;if(p>=1){cur=nxt;prog=0;anim=null}}}
+document.getElementById('next').onclick=e=>{e.stopPropagation();go(cur+1);restart()};
+document.getElementById('prev').onclick=e=>{e.stopPropagation();go(cur-1);restart()};
+can.addEventListener('click',()=>{go(cur+1);restart()});
+let timer;function restart(){clearInterval(timer);timer=setInterval(()=>go(cur+1),7000)}restart();
+function frame(t){requestAnimationFrame(frame);if(anim)anim(t);mouse.x+=(mouse.tx-mouse.x)*.08;mouse.y+=(mouse.ty-mouse.y)*.08;mouse.ts+=(.35-mouse.ts)*.02;mouse.s+=(mouse.ts-mouse.s)*.08;
+ if(!ok||hero.getBoundingClientRect().bottom<0)return;
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[cur]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[nxt]);
+ gl.uniform1f(U.prog,prog);gl.uniform1f(U.time,reduce?0:t/1000);gl.uniform1f(U.str,reduce?0:mouse.s);gl.uniform2f(U.mouse,mouse.x,mouse.y);gl.uniform2f(U.res,can.width,can.height);
+ gl.uniform2f(U.ir0,photos[cur].w,photos[cur].h);gl.uniform2f(U.ir1,photos[nxt].w,photos[nxt].h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+requestAnimationFrame(frame);
+
+/* ---------- lista de trabalhos com prévia flutuante ---------- */
+const works=document.getElementById('works'),flt=document.getElementById('float'),fImg=document.getElementById('floatImg');
+const gal=document.getElementById('gal'),aboutImg=document.getElementById('aboutImg');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+ works.innerHTML=photos.map((p,i)=>`<li class="rv"><a href="#top" data-i="${i}"><img class="th" src="${p.src}" alt=""><span class="t">${esc(p.t)}</span><span class="l">${esc(p.l)}</span><span class="y">${esc(p.y)}</span></a></li>`).join('');
+ const g=[...photos,...photos].slice(0,Math.max(8,photos.length));
+ gal.innerHTML=g.map((p,i)=>`<figure><div class="ph"><img src="${p.src}" alt="${esc(p.t)}" loading="lazy" style="object-position:${(i*37)%100}% 50%"></div><figcaption><span>${esc(p.t)}</span><span>${esc(p.y)}</span></figcaption></figure>`).join('');
+ aboutImg.src=photos[Math.min(2,photos.length-1)].src;
+ works.querySelectorAll('a').forEach(a=>{const i=+a.dataset.i;a.onmouseenter=()=>{fImg.src=photos[i].src;flt.classList.add('on')};a.onmouseleave=()=>flt.classList.remove('on');a.onclick=()=>{go(i);restart()}});
+ observe()}
+const fp={x:0,y:0,tx:0,ty:0};
+addEventListener('pointermove',e=>{fp.tx=e.clientX;fp.ty=e.clientY;cp.tx=e.clientX;cp.ty=e.clientY});
+function floatLoop(){requestAnimationFrame(floatLoop);const dx=fp.tx-fp.x;fp.x+=dx*.12;fp.y+=(fp.ty-fp.y)*.12;const w=flt.offsetWidth,h=flt.offsetHeight;
+ flt.style.transform=`translate(${fp.x-w/2}px,${fp.y-h/2}px) rotate(${Math.max(-12,Math.min(12,dx*.08))}deg)`;
+ cp.x+=(cp.tx-cp.x)*.25;cp.y+=(cp.ty-cp.y)*.25;cr.style.transform=`translate(${cp.x}px,${cp.y}px)`;
+ const r=aboutImg.parentElement.getBoundingClientRect();if(!reduce&&r.top<innerHeight&&r.bottom>0)aboutImg.style.transform=`translateY(${(r.top/innerHeight-1)*8}%)`}
+const cr=document.getElementById('cur'),cp={x:0,y:0,tx:0,ty:0};
+document.addEventListener('pointerover',e=>cr.classList.toggle('big',!!e.target.closest('a,button,.drop,canvas,.gal figure')));
+requestAnimationFrame(floatLoop);
+
+/* ---------- revelar ao rolar ---------- */
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.12});
+function observe(){document.querySelectorAll('.rv:not(.in)').forEach(el=>io.observe(el))}
+
+/* ---------- galeria: botões e setas ---------- */
+const step=d=>{const f=gal.querySelector('figure');gal.scrollBy({left:d*((f?f.offsetWidth:300)+20),behavior:'smooth'})};
+document.getElementById('gp').onclick=()=>step(-1);document.getElementById('gn').onclick=()=>step(1);
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+
+/* ---------- testar com fotos próprias ---------- */
+const drop=document.getElementById('drop'),file=document.getElementById('file');
+function load(files){const list=[...files].filter(f=>f.type.startsWith('image/'));if(!list.length)return;
+ Promise.all(list.map(f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>res({src:u,el:im,w:im.naturalWidth,h:im.naturalHeight,t:f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' '),l:'Sua foto',y:'2026'});im.onerror=()=>res(null);im.src=u}))).then(arr=>{
+  arr=arr.filter(Boolean);if(!arr.length)return;photos=arr;cur=nxt=0;prog=0;anim=null;
+  if(ok)tex=photos.map(p=>upload(p.el));else fb.src=photos[0].src;setCap(0);render();drop.querySelector('strong').textContent=`${arr.length} foto(s) carregada(s)`})}
+file.onchange=()=>load(file.files);
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>load(e.dataTransfer.files));
+
+/* ---------- formulário ---------- */
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const n=document.getElementById('fn').value.trim().split(' ')[0];
+ document.getElementById('ok').textContent=`Obrigado, ${n}! (Protótipo: a mensagem ainda não é enviada de verdade.)`;e.target.reset()});
+
+render();
+}
+</script>
+</body>
+</html>
